@@ -66,16 +66,53 @@ function defaultText(argType: ArgType | undefined): string | undefined {
 }
 
 /**
+ * What the `children` of a component is, in words. The Controls and the Docs
+ * table show this name; the prop in the code stays `children`. Anything not
+ * listed is a `label` (Button, Chip, Tab, Checkbox, Radiobutton, Label, ...).
+ */
+const CHILDREN_NAMES: Record<string, string> = {
+  'Impact DS/Article card': 'title',
+  'Impact DS/Avatar': 'initials',
+  'Impact DS/Banner': 'text',
+  'Impact DS/Banner text': 'text',
+  'Impact DS/Card with icons': 'title',
+  'Impact DS/Cell list': 'title',
+  'Impact DS/Cell selector': 'title',
+  'Impact DS/Cookie banner': 'text',
+  'Impact DS/Drag skeleton': 'text',
+  'Impact DS/Image carousel text': 'title',
+  'Impact DS/Notification': 'text',
+  'Impact DS/Popup text': 'text',
+  'Impact DS/Profile photo': 'initials',
+  'Impact DS/Quote': 'quote',
+  'Impact DS/Simple text block': 'title',
+  'Impact DS/Slide preview card': 'title',
+  'Impact DS/Text style': 'text',
+  'Impact DS/Tooltip': 'text',
+};
+
+/**
+ * The name to show for `children`. When the component already has another prop
+ * with that name (the `label` switch of a Checkbox), it is `labelText`, like
+ * `helperText`; `children` itself when that is taken too.
+ */
+function childrenName(title: string | undefined, argTypes: object): string {
+  const shown = (title && CHILDREN_NAMES[title]) || 'label';
+  if (!hasArg(argTypes, shown)) return shown;
+  return hasArg(argTypes, `${shown}Text`) ? 'children' : `${shown}Text`;
+}
+
+/**
  * Text fields for labels. Storybook shows a prop typed ReactNode (children,
  * titles) as a JSON box and a prop typed boolean | ReactNode (helper text,
  * error, buttons of a footer) as a switch, so a label could not be typed in.
  * Wherever a story passes a string, or the component has a string default,
  * that arg gets a plain text field; selects, radios, colours and dates keep
- * their own controls.
+ * their own controls. A text `children` is shown as `label`, `title`, ...
  *
  * Second pass, so it runs after Storybook has inferred the controls.
  */
-const textFieldForStrings: ArgTypesEnhancer = ({ argTypes, initialArgs }) => {
+const textFieldForStrings: ArgTypesEnhancer = ({ argTypes, initialArgs, title }) => {
   const result = { ...argTypes };
   for (const name of new Set([...Object.keys(argTypes), ...Object.keys(initialArgs ?? {})])) {
     const argType = result[name];
@@ -85,6 +122,12 @@ const textFieldForStrings: ArgTypesEnhancer = ({ argTypes, initialArgs }) => {
     const { type, disable } = controlOf(argType);
     if (disable || (type !== undefined && type !== 'object' && type !== 'boolean')) continue;
     result[name] = { ...argType, name, control: { type: 'text' } };
+  }
+  // A text `children`, however it became one, is shown as what it is. A name a story has given it stays.
+  const children = result.children;
+  if (children && (!children.name || children.name === 'children')) {
+    const { type, disable } = controlOf(children);
+    if (!disable && type === 'text') result.children = { ...children, name: childrenName(title, result) };
   }
   return result;
 };

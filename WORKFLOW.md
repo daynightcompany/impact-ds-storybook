@@ -143,6 +143,11 @@ tested with your own words (button labels, titles, helper text, tab names).
 - A story that passes a string (`helperText: 'Helper text'`) gets the field
   too. Where a slot is shown, pass its default string rather than `true` (the
   markup is the same); a story about the on/off switch keeps `true`.
+- A text `children` is shown in the Controls as what it is, not as the React
+  word: `label` unless `CHILDREN_NAMES` in `.storybook/preview.tsx` says
+  `title`, `text`, `quote` or `initials` (`labelText` where the component has
+  a `label` switch, like Checkbox). The prop in the code stays `children`;
+  add a new component to that table when it is not a label.
 - A default that lives in the component's code, not as a parameter default,
   is not seen by Storybook: put it in the story's or meta's `args`.
 - A list of labels (tabs, chips, countries, rows, fields) is one text field
