@@ -5,21 +5,26 @@ import { CellGroup } from '../CellGroup/CellGroup';
 import { CellSelector } from '../CellSelector/CellSelector';
 import { Popup } from '../Popup/Popup';
 import { Dropdown, type DropdownProps } from './Dropdown';
+import { labelList, type WithLabels } from '../storyLabels';
+
+type LabelledStory = StoryObj<WithLabels<typeof Dropdown>>;
 
 const OPTIONS = ['Estonia', 'Finland', 'Latvia', 'Lithuania', 'Sweden'];
 
-const optionCells = OPTIONS.map((option) => (
-  <CellSelector key={option} value={option} showIcon={false}>
-    {option}
-  </CellSelector>
-));
+const optionCells = (labels: string) =>
+  labelList(labels).map((option, index) => (
+    <CellSelector key={`${index}-${option}`} value={option} showIcon={false}>
+      {option}
+    </CellSelector>
+  ));
 
 // The five cells of the Figma demo: radio, no icon, all titled "Title" (the first one is selected by the group).
-const FIGMA_CELLS = ['1', '2', '3', '4', '5'].map((value) => (
-  <CellSelector key={value} value={value} showIcon={false}>
-    Title
-  </CellSelector>
-));
+const figmaCells = (labels: string) =>
+  labelList(labels).map((label, index) => (
+    <CellSelector key={`${index}-${label}`} value={String(index + 1)} showIcon={false}>
+      {label}
+    </CellSelector>
+  ));
 
 // What the docs show for the stories: the composition, not the demo components around it.
 const OPEN_SOURCE = `const id = useId();
@@ -81,7 +86,7 @@ const selected = (value: DropdownProps['value']) => (typeof value === 'string' ?
  * the Search, Tabs and Footer booleans off: a list of five radio cells, the first selected, as wide as the field.
  * Here the Popup sits in the flow; the Interactive story opens it from the field as a popover.
  */
-function OpenList(args: DropdownProps) {
+function OpenList({ labels, ...args }: DropdownProps & { labels: string }) {
   const listId = useId();
   const name = args.label ?? 'Options';
 
@@ -90,7 +95,7 @@ function OpenList(args: DropdownProps) {
       <Dropdown {...args} aria-controls={listId} />
       <Popup id={listId} aria-label={name} width="100%" search={false} tabs={false} footer={false}>
         <CellGroup type="Radio" aria-label={name} defaultValue="1">
-          {FIGMA_CELLS}
+          {figmaCells(labels)}
         </CellGroup>
       </Popup>
     </div>
@@ -101,8 +106,9 @@ function OpenList(args: DropdownProps) {
 function ListDemo({
   reserveRoom,
   value: initialValue,
+  labels,
   ...args
-}: DropdownProps & { reserveRoom?: boolean }) {
+}: DropdownProps & { reserveRoom?: boolean; labels: string }) {
   const anchor = useRef<HTMLButtonElement>(null);
   const listId = useId();
   const name = args.label ?? 'Options';
@@ -152,7 +158,7 @@ function ListDemo({
             if (byPointer.current) setOpen(false);
           }}
         >
-          {optionCells}
+          {optionCells(labels)}
         </CellGroup>
       </Popup>
     </div>
@@ -218,7 +224,8 @@ export const Required: Story = {
  * selected, as wide as the field. It sits in the flow here, with the demo's placeholder text; the Interactive
  * story opens the same list from the field as a popover.
  */
-export const Open: Story = {
+export const Open: LabelledStory = {
+  args: { labels: 'Title, Title, Title, Title, Title' },
   parameters: {
     layout: 'padded',
     docs: { source: { code: OPEN_SOURCE } },
@@ -239,8 +246,9 @@ export const Open: Story = {
  * outside and tabbing away close it too, and the field opens it again. The field starts empty and the canvas
  * opens the list when the story loads; set `value` in the controls to start with an option picked.
  */
-export const Interactive: Story = {
-  argTypes: { open: { table: { disable: true } } },
+export const Interactive: LabelledStory = {
+  args: { labels: OPTIONS.join(', ') },
+  argTypes: { open: { table: { disable: true } }, labels: { description: 'The labels of the options, separated by commas.' } },
   parameters: {
     layout: 'padded',
     docs: { source: { code: LIST_SOURCE } },
@@ -261,7 +269,7 @@ export const Interactive: Story = {
 };
 
 export const WithHelperText: Story = {
-  args: { helperText: true, link: true },
+  args: { helperText: 'Helper text', link: 'Link' },
 };
 
 export const ErrorState: Story = {
@@ -292,14 +300,14 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ label }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
       {CASES.map(({ name, state, props }) => (
         <div key={name} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4 }}>
           <span style={{ fontSize: 11, color: '#888' }}>{name}</span>
           <div data-state={state} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(327px, 100%), 327px))', gap: 24, alignItems: 'start' }}>
-            <Dropdown label="Label" {...props} />
-            <Dropdown label="Label" value="Input" {...props} />
+            <Dropdown label={label} {...props} />
+            <Dropdown label={label} value="Input" {...props} />
           </div>
         </div>
       ))}

@@ -1,12 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TextInputGroup } from './TextInputGroup';
-import { InputField } from '../InputField/InputField';
+import { InputField, type InputFieldProps } from '../InputField/InputField';
 import { Dropdown } from '../Dropdown/Dropdown';
+import { labelList, type WithLabels } from '../storyLabels';
+
+type GroupArgs = WithLabels<typeof TextInputGroup>;
+
+const STREET_LABELS = 'Street, City, Postcode';
+
+/** One field for each of the comma-separated `labels`; `extra` has what a field has besides its label. */
+const fields = (labels: string, extra: Array<Partial<InputFieldProps>> = []) =>
+  labelList(labels).map((label, index) => <InputField key={index} label={label} {...extra[index]} />);
 
 const meta = {
   title: 'Impact DS/Text input group',
   component: TextInputGroup,
   tags: ['autodocs'],
+  argTypes: { labels: { description: 'The labels of the fields, separated by commas.' } },
   decorators: [
     (Story, { parameters }) => (
       <div style={{ width: parameters.fullWidth ? 'auto' : 640, maxWidth: '100%' }}>
@@ -14,7 +24,7 @@ const meta = {
       </div>
     ),
   ],
-  args: { 'aria-label': 'Name' },
+  args: { 'aria-label': 'Name', labels: 'First name, Last name' },
   parameters: {
     docs: {
       description: {
@@ -23,30 +33,25 @@ const meta = {
       },
     },
   },
-  render: (args) => (
-    <TextInputGroup {...args}>
-      <InputField label="First name" autoComplete="given-name" />
-      <InputField label="Last name" autoComplete="family-name" />
-    </TextInputGroup>
+  render: ({ labels, ...args }: GroupArgs) => (
+    <TextInputGroup {...args}>{fields(labels, [{ autoComplete: 'given-name' }, { autoComplete: 'family-name' }])}</TextInputGroup>
   ),
-} satisfies Meta<typeof TextInputGroup>;
+} satisfies Meta<GroupArgs>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<GroupArgs>;
 
 /** Figma "Text Input group" / Idle. */
 export const Default: Story = {};
 
 export const Populated: Story = {
-  render: (args) => (
-    <TextInputGroup {...args}>
-      <InputField label="First name" defaultValue="Ada" />
-      <InputField label="Last name" defaultValue="Lovelace" />
-    </TextInputGroup>
+  render: ({ labels, ...args }) => (
+    <TextInputGroup {...args}>{fields(labels, [{ defaultValue: 'Ada' }, { defaultValue: 'Lovelace' }])}</TextInputGroup>
   ),
 };
 
 export const ThreeFields: Story = {
+  args: { labels: STREET_LABELS },
   parameters: { fullWidth: true },
   decorators: [
     (Story) => (
@@ -55,28 +60,27 @@ export const ThreeFields: Story = {
       </div>
     ),
   ],
-  render: (args) => (
-    <TextInputGroup {...args}>
-      <InputField label="Street" />
-      <InputField label="City" />
-      <InputField label="Postcode" />
-    </TextInputGroup>
-  ),
+  render: ({ labels, ...args }) => <TextInputGroup {...args}>{fields(labels)}</TextInputGroup>,
 };
 
 /** Not wide enough for all three fields at their minimum width, though two would fit: all of them stack. */
 export const ThreeFieldsStacked: Story = {
   name: 'Three fields, stacked',
+  args: { labels: STREET_LABELS },
   render: ThreeFields.render,
 };
 
 export const WithDropdown: Story = {
-  render: (args) => (
-    <TextInputGroup {...args}>
-      <InputField label="Phone" type="tel" />
-      <Dropdown label="Country" value="Estonia" />
-    </TextInputGroup>
-  ),
+  args: { labels: 'Phone, Country' },
+  render: ({ labels, ...args }) => {
+    const [phone, country] = labelList(labels);
+    return (
+      <TextInputGroup {...args}>
+        <InputField label={phone} type="tel" />
+        <Dropdown label={country} value="Estonia" />
+      </TextInputGroup>
+    );
+  },
 };
 
 /** Wide enough for one field only: the fields regroup into a vertical stack. */
@@ -92,6 +96,7 @@ export const Narrow: Story = {
 
 /** Drag the bottom-right corner of the box: the fields stack once there is no room for each of them side by side, and line up again when there is. */
 export const Resizable: Story = {
+  args: { labels: STREET_LABELS },
   parameters: { fullWidth: true, chromatic: { disableSnapshot: true } },
   decorators: [
     (Story) => (
@@ -105,6 +110,7 @@ export const Resizable: Story = {
 
 /** Figma states Idle, Hover and Populated (first field focused), wide and narrow. */
 export const AllVariants: Story = {
+  args: { labels: 'Label, Label' },
   parameters: {
     chromatic: {
       modes: {
@@ -113,7 +119,7 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ labels }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 24 }}>
       {[
         { name: 'Idle', state: undefined, values: [undefined, undefined] },
@@ -126,8 +132,9 @@ export const AllVariants: Story = {
               {name} · {width}px
             </span>
             <TextInputGroup aria-label="Name">
-              <InputField label="Label" defaultValue={values[0]} data-state={state} />
-              <InputField label="Label" defaultValue={values[1]} />
+              {labelList(labels).map((label, index) => (
+                <InputField key={index} label={label} defaultValue={values[index]} data-state={index === 0 ? state : undefined} />
+              ))}
             </TextInputGroup>
           </div>
         )),

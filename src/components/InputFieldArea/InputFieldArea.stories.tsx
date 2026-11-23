@@ -19,7 +19,7 @@ const meta = {
     link: { control: 'boolean' },
     disabled: { control: 'boolean' },
   },
-  args: { label: 'Label', helperText: true, onLinkClick: fn() },
+  args: { label: 'Label', helperText: 'Helper text', onLinkClick: fn() },
   decorators: [
     (Story) => (
       <div style={{ width: 600, maxWidth: '100%' }}>
@@ -57,7 +57,7 @@ export const MaximumRows: Story = {
 };
 
 export const WithLink: Story = {
-  args: { link: true },
+  args: { link: 'Link' },
 };
 
 export const ErrorMessage: Story = {
@@ -103,7 +103,7 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ label }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 24, width: 600, maxWidth: '100%' }}>
       {CASES.flatMap(({ name, state, props }) =>
         [
@@ -114,7 +114,7 @@ export const AllVariants: Story = {
             <span style={{ fontSize: 11, color: '#888' }}>
               {name} · {condition}
             </span>
-            <InputFieldArea label="Label" helperText defaultValue={value} {...props} />
+            <InputFieldArea label={label} helperText defaultValue={value} {...props} />
           </div>
         )),
       )}

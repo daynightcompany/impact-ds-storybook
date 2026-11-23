@@ -77,6 +77,7 @@ const STATES = [
 ] as const;
 
 export const AllVariants: Story = {
+  args: { children: 'Tab' },
   parameters: {
     // Snapshot both breakpoint modes so a Mobile regression is caught too.
     chromatic: {
@@ -86,7 +87,7 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ children }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 32 }}>
       {(['Primary', 'Secondary'] as const).map((variant) =>
         (['M', 'L', 'XL'] as const).map((size) => (
@@ -107,7 +108,7 @@ export const AllVariants: Story = {
                     disabled={disabled}
                     aria-label={icon === 'Only' ? 'Settings' : undefined}
                   >
-                    Tab
+                    {children}
                   </Tab>
                 ))}
               </div>

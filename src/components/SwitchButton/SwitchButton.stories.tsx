@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { SwitchButton } from './SwitchButton';
+import { SwitchButton, type SwitchButtonProps } from './SwitchButton';
 import { Icon } from '../Icon';
 
 const meta = {
@@ -14,7 +14,7 @@ const meta = {
     offLabel: { control: 'text' },
     onLabel: { control: 'text' },
   },
-  args: { 'aria-label': 'Notifications' },
+  args: { 'aria-label': 'Notifications', offLabel: 'Off', onLabel: 'On' },
   parameters: {
     docs: {
       description: {
@@ -61,12 +61,14 @@ export const WithIcons: Story = {
   },
 };
 
-function ControlledDemo() {
+function ControlledDemo({ offLabel, onLabel }: Pick<SwitchButtonProps, 'offLabel' | 'onLabel'>) {
   const [checked, setChecked] = useState(false);
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, justifyItems: 'start' }}>
       <SwitchButton
         type="Primary"
+        offLabel={offLabel}
+        onLabel={onLabel}
         checked={checked}
         onChange={(event) => setChecked(event.target.checked)}
         aria-label="Notifications"
@@ -77,7 +79,7 @@ function ControlledDemo() {
 }
 
 export const Controlled: Story = {
-  render: () => <ControlledDemo />,
+  render: ({ offLabel, onLabel }) => <ControlledDemo offLabel={offLabel} onLabel={onLabel} />,
 };
 
 export const AllVariants: Story = {
@@ -91,14 +93,15 @@ export const AllVariants: Story = {
     },
   },
   // Both labels read "Switch", like the Figma instances, so the sizes match.
-  render: () => (
+  args: { offLabel: 'Switch', onLabel: 'Switch' },
+  render: ({ offLabel, onLabel }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 24 }}>
       {(['Primary', 'Secondary'] as const).map((type) => (
         <div key={type} style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center' }}>
           <span style={{ width: 80, fontSize: 12, color: '#888' }}>{type}</span>
-          <SwitchButton type={type} offLabel="Switch" onLabel="Switch" aria-label={`${type}, off`} />
-          <SwitchButton type={type} offLabel="Switch" onLabel="Switch" defaultChecked aria-label={`${type}, on`} />
-          <SwitchButton type={type} offLabel="Switch" onLabel="Switch" disabled aria-label={`${type}, disabled`} />
+          <SwitchButton type={type} offLabel={offLabel} onLabel={onLabel} aria-label={`${type}, off`} />
+          <SwitchButton type={type} offLabel={offLabel} onLabel={onLabel} defaultChecked aria-label={`${type}, on`} />
+          <SwitchButton type={type} offLabel={offLabel} onLabel={onLabel} disabled aria-label={`${type}, disabled`} />
         </div>
       ))}
     </div>

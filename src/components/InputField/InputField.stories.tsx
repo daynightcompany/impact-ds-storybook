@@ -64,11 +64,11 @@ export const WithChevron: Story = {
 };
 
 export const WithHelperText: Story = {
-  args: { helperText: true },
+  args: { helperText: 'Helper text' },
 };
 
 export const WithLink: Story = {
-  args: { link: true },
+  args: { link: 'Link' },
 };
 
 /** `error` with a message of your own replaces the helper text. */
@@ -87,7 +87,7 @@ export const Disabled: Story = {
 
 /** Figma "Base/Input Field" with every boolean on. */
 export const EveryBoolean: Story = {
-  args: { icon: true, chevron: true, required: true, helperText: true, link: true },
+  args: { icon: true, chevron: true, required: true, helperText: 'Helper text', link: 'Link' },
 };
 
 export const Controlled: Story = {
@@ -111,15 +111,15 @@ const CASES: Case[] = [
   { name: 'Disabled', props: { disabled: true } },
 ];
 
-const Sheet = ({ title, extra }: { title: string; extra: Partial<InputFieldProps> }) => (
+const Sheet = ({ title, label, extra }: { title: string; label?: string; extra: Partial<InputFieldProps> }) => (
   <section style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
     <h3 style={{ margin: 0, fontSize: 12, fontWeight: 600, color: '#888' }}>{title}</h3>
     {CASES.map(({ name, state, props }) => (
       <div key={name} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4 }}>
         <span style={{ fontSize: 11, color: '#888' }}>{name}</span>
         <div data-state={state} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(327px, 100%), 327px))', gap: 24, alignItems: 'start' }}>
-          <InputField label="Label" {...extra} {...props} />
-          <InputField label="Label" defaultValue="Input" {...extra} {...props} />
+          <InputField label={label} {...extra} {...props} />
+          <InputField label={label} defaultValue="Input" {...extra} {...props} />
         </div>
       </div>
     ))}
@@ -136,10 +136,11 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ label }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 32 }}>
-      <Sheet title="Input field: every boolean off" extra={{}} />
+      <Sheet title="Input field: every boolean off" label={label} extra={{}} />
       <Sheet
+        label={label}
         title="Base/Input Field: every boolean on"
         extra={{ icon: true, chevron: true, required: true, helperText: true, link: true }}
       />

@@ -60,14 +60,20 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ children, author }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 48 }}>
-      <Quote size="L" />
+      <Quote size="L" author={author}>
+        {children}
+      </Quote>
       {/* The Figma M variant is 816 wide. */}
       <div style={{ width: '100%', maxWidth: 816, justifySelf: 'center' }}>
-        <Quote size="M" />
+        <Quote size="M" author={author}>
+          {children}
+        </Quote>
       </div>
-      <Quote size="S" />
+      <Quote size="S" author={author}>
+        {children}
+      </Quote>
     </div>
   ),
 };

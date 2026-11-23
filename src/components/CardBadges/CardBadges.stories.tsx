@@ -1,10 +1,31 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CardBadges } from './CardBadges';
+import { CellList } from '../CellList/CellList';
+import { Divider } from '../Divider/Divider';
+import { ListCard } from '../ListCard/ListCard';
+import { labelList, type WithLabels } from '../storyLabels';
+
+type CardBadgesArgs = WithLabels<typeof CardBadges>;
+
+/** One row for each of the comma-separated labels, with a Divider between the rows. */
+const rows = (labels: string) =>
+  labelList(labels).flatMap((label, index) => [
+    ...(index ? [<Divider key={`divider-${index}`} aria-hidden="true" />] : []),
+    <CellList key={`row-${index}`}>{label}</CellList>,
+  ]);
 
 const meta = {
   title: 'Impact DS/Card badges',
   component: CardBadges,
   tags: ['autodocs'],
+  argTypes: { labels: { description: 'The labels of the rows of each list, separated by commas.' } },
+  args: { labels: 'Title, Title, Title' },
+  render: ({ labels, ...args }: CardBadgesArgs) => (
+    <CardBadges {...args}>
+      <ListCard>{rows(labels)}</ListCard>
+      <ListCard>{rows(labels)}</ListCard>
+    </CardBadges>
+  ),
   parameters: {
     layout: 'fullscreen',
     docs: {
@@ -21,10 +42,10 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof CardBadges>;
+} satisfies Meta<CardBadgesArgs>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<CardBadgesArgs>;
 
 /** Figma default: two lists of three rows. */
 export const Default: Story = {};

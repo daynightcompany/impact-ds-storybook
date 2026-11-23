@@ -10,6 +10,9 @@ import { Dropdown } from '../Dropdown/Dropdown';
 import { Search } from '../Search/Search';
 import { Tab } from '../Tab/Tab';
 import { TabList } from '../TabList/TabList';
+import { labelList, type WithLabels } from '../storyLabels';
+
+type PopupArgs = WithLabels<typeof Popup>;
 
 const COUNTRIES = [
   'Estonia',
@@ -25,11 +28,11 @@ const COUNTRIES = [
 ];
 
 /** The Figma list: a Cell group of checkbox cells, the first one checked. */
-function Countries({ count = COUNTRIES.length }: { count?: number }) {
+function Countries({ labels }: { labels: string }) {
   return (
     <CellGroup type="Checkbox" aria-label="Countries">
-      {COUNTRIES.slice(0, count).map((country, index) => (
-        <CellSelector key={country} defaultChecked={index === 0}>
+      {labelList(labels).map((country, index) => (
+        <CellSelector key={`${index}-${country}`} defaultChecked={index === 0}>
           {country}
         </CellSelector>
       ))}
@@ -47,6 +50,7 @@ const meta = {
     footer: { control: 'boolean' },
     width: { control: 'number' },
     children: { control: false },
+    labels: { description: 'The labels of the list, separated by commas.' },
     anchorRef: { table: { disable: true } },
     open: { table: { disable: true } },
     onOpenChange: { table: { disable: true } },
@@ -55,7 +59,7 @@ const meta = {
     matchAnchorWidth: { table: { disable: true } },
     autoFocus: { table: { disable: true } },
   },
-  args: { search: true, tabs: true, footer: true },
+  args: { search: true, tabs: true, footer: true, labels: COUNTRIES.join(', ') },
   parameters: {
     docs: {
       description: {
@@ -64,69 +68,70 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Popup>;
+} satisfies Meta<PopupArgs>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<PopupArgs>;
 
 /** Figma "Popup/Dropdown" as drawn: every boolean on, ten checkbox cells. */
 export const Default: Story = {
-  render: (args) => (
+  render: ({ labels, ...args }) => (
     <Popup {...args}>
-      <Countries />
+      <Countries labels={labels} />
     </Popup>
   ),
 };
 
 /** A simple dropdown popover: only the list. */
 export const ListOnly: Story = {
-  args: { search: false, tabs: false, footer: false },
-  render: (args) => (
+  args: { search: false, tabs: false, footer: false, labels: COUNTRIES.slice(0, 5).join(', ') },
+  render: ({ labels, ...args }) => (
     <Popup {...args} width={327}>
-      <Countries count={5} />
+      <Countries labels={labels} />
     </Popup>
   ),
 };
 
 export const WithSearch: Story = {
-  args: { search: true, tabs: false, footer: false },
-  render: (args) => (
+  args: { search: true, tabs: false, footer: false, labels: COUNTRIES.slice(0, 5).join(', ') },
+  render: ({ labels, ...args }) => (
     <Popup {...args} width={327}>
-      <Countries count={5} />
+      <Countries labels={labels} />
     </Popup>
   ),
 };
 
 export const WithTabs: Story = {
-  args: { search: false, tabs: true, footer: false },
-  render: (args) => (
+  args: { search: false, tabs: true, footer: false, labels: COUNTRIES.slice(0, 5).join(', ') },
+  render: ({ labels, ...args }) => (
     <Popup {...args} width={327}>
-      <Countries count={5} />
+      <Countries labels={labels} />
     </Popup>
   ),
 };
 
 export const WithFooter: Story = {
-  args: { search: false, tabs: false, footer: true },
-  render: (args) => (
+  args: { search: false, tabs: false, footer: true, labels: COUNTRIES.slice(0, 5).join(', ') },
+  render: ({ labels, ...args }) => (
     <Popup {...args}>
-      <Countries count={5} />
+      <Countries labels={labels} />
     </Popup>
   ),
 };
 
 /** With a height limit the Search, Tabs and Footer stay and the list scrolls. */
 export const LimitedHeight: Story = {
-  render: (args) => (
+  render: ({ labels, ...args }) => (
     <Popup {...args} style={{ maxHeight: 480 }}>
-      <Countries />
+      <Countries labels={labels} />
     </Popup>
   ),
 };
 
 /** Your own parts instead of the placeholders: a Search, Tabs and a Footer with named buttons. */
 export const CustomParts: Story = {
-  render: (args) => (
+  args: { labels: COUNTRIES.slice(0, 6).join(', ') },
+  render: ({ labels, ...args }) => (
     <Popup
       {...args}
       width={480}
@@ -139,13 +144,14 @@ export const CustomParts: Story = {
       }
       footer={<DialogFooter buttonWidth="2 CTA" secondaryButton="Cancel" primaryButton="Apply" />}
     >
-      <Countries count={6} />
+      <Countries labels={labels} />
     </Popup>
   ),
 };
 
 /** What the Figma Popup does with each combination of its three booleans. */
 export const AllVariants: Story = {
+  args: { labels: COUNTRIES.slice(0, 3).join(', ') },
   parameters: {
     chromatic: {
       modes: {
@@ -154,7 +160,7 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => {
+  render: ({ labels }) => {
     const combos: Array<[boolean, boolean, boolean]> = [
       [true, true, true],
       [true, true, false],
@@ -183,7 +189,7 @@ export const AllVariants: Story = {
               Search {search ? 'on' : 'off'} · Tabs {tabs ? 'on' : 'off'} · Footer {footer ? 'on' : 'off'}
             </span>
             <Popup search={search} tabs={tabs} footer={footer} width={480}>
-              <Countries count={3} />
+              <Countries labels={labels} />
             </Popup>
           </div>
         ))}
@@ -199,6 +205,7 @@ export const AllVariants: Story = {
  */
 export const DropdownWithAPopup: Story = {
   name: 'Dropdown with a popup',
+  argTypes: { labels: { table: { disable: true } } },
   // The snapshot waits for the popup to finish fading in.
   parameters: { layout: 'padded', chromatic: { delay: 700 } },
   render: function Render() {
@@ -316,6 +323,7 @@ export const DropdownWithAPopup: Story = {
 /** A simple dropdown popover: no Search, Tabs or Footer, as wide as the dropdown; picking an option closes it. */
 export const SimpleDropdown: Story = {
   name: 'Simple dropdown',
+  argTypes: { labels: { table: { disable: true } } },
   parameters: { layout: 'padded', chromatic: { delay: 700 } },
   render: function Render() {
     const anchor = useRef<HTMLButtonElement>(null);

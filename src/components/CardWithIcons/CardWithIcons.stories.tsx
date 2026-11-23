@@ -1,12 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { CardWithIcons } from './CardWithIcons';
+import { pick } from '../storyLabels';
 
 const meta = {
   title: 'Impact DS/Card with icons',
   component: CardWithIcons,
   tags: ['autodocs'],
-  args: { cta: true, onPrimaryClick: fn(), onSecondaryClick: fn() },
+  args: {
+    cta: true,
+    eyebrow: 'H6 text',
+    children: 'Title',
+    subtitle: 'H5',
+    primaryButton: 'Button',
+    secondaryButton: 'Button',
+    onPrimaryClick: fn(),
+    onSecondaryClick: fn(),
+  },
   argTypes: {
     eyebrow: { control: 'text' },
     children: { control: 'text' },
@@ -79,10 +89,13 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 24 }}>
-      <CardWithIcons />
-      <CardWithIcons cta={false} />
-    </div>
-  ),
+  render: (args) => {
+    const text = pick(args, ['eyebrow', 'children', 'subtitle', 'primaryButton', 'secondaryButton']);
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 24 }}>
+        <CardWithIcons {...text} />
+        <CardWithIcons {...text} cta={false} />
+      </div>
+    );
+  },
 };

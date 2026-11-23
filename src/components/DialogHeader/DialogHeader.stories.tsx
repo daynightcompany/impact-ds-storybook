@@ -82,7 +82,7 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ title: headerTitle }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12, width: 375, maxWidth: '100%' }}>
       {BOOLS.flatMap((left) =>
         BOOLS.flatMap((title) =>
@@ -93,6 +93,7 @@ export const AllVariants: Story = {
                   left {String(left)} · title {String(title)} · right {String(right)} · additional {String(additional)}
                 </span>
                 <DialogHeader
+                  title={headerTitle}
                   leftIcons={left}
                   showTitle={title}
                   rightIcons={right}

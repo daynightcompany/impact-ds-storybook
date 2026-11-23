@@ -11,6 +11,11 @@ const meta = {
     background: 'Card',
     textAndButtonsColor: 'Secondary',
     ctaBlock: true,
+    eyebrow: 'H6 text',
+    children: 'Title',
+    subtitle: 'H5',
+    primaryButton: 'Button',
+    secondaryButton: 'Button',
     onPrimaryClick: fn(),
     onSecondaryClick: fn(),
   },
@@ -97,12 +102,15 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(272px, 100%), 363px))', alignItems: 'start', gap: 24 }}>
-      <ArticleCard />
-      <ArticleCard background="None" />
-      <ArticleCard image="Background" textAndButtonsColor="Secondary" />
-      <ArticleCard image="Background" textAndButtonsColor="Primary" />
-    </div>
-  ),
+  render: ({ eyebrow, children, subtitle, primaryButton, secondaryButton }) => {
+    const text = { eyebrow, subtitle, primaryButton, secondaryButton, children };
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(272px, 100%), 363px))', alignItems: 'start', gap: 24 }}>
+        <ArticleCard {...text} />
+        <ArticleCard {...text} background="None" />
+        <ArticleCard {...text} image="Background" textAndButtonsColor="Secondary" />
+        <ArticleCard {...text} image="Background" textAndButtonsColor="Primary" />
+      </div>
+    );
+  },
 };

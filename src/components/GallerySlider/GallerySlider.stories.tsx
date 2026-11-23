@@ -19,7 +19,7 @@ const meta = {
   title: 'Impact DS/Gallery slider',
   component: GallerySlider,
   tags: ['autodocs'],
-  args: { onPageChange: fn() },
+  args: { title: 'Title', onPageChange: fn() },
   argTypes: {
     image: { control: 'inline-radio', options: ['Background', 'Peeking'] },
     title: { control: 'text' },
@@ -91,10 +91,10 @@ export const WithoutSlideIndicator: Story = {
 /** Both variants; Desktop and Mobile are both snapshotted. */
 export const AllVariants: Story = {
   parameters: desktopAndMobile,
-  render: () => (
+  render: ({ title }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 48 }}>
-      <GallerySlider image="Background" label="Gallery slider 1" />
-      <GallerySlider image="Peeking" label="Gallery slider 2" />
+      <GallerySlider title={title} image="Background" label="Gallery slider 1" />
+      <GallerySlider title={title} image="Peeking" label="Gallery slider 2" />
     </div>
   ),
 };

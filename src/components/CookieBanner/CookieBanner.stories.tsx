@@ -8,7 +8,7 @@ const meta = {
   title: 'Impact DS/Cookie banner',
   component: CookieBanner,
   tags: ['autodocs'],
-  args: { onAccept: fn(), onReject: fn() },
+  args: { primaryButton: 'Button', secondaryButton: 'Reject all', onAccept: fn(), onReject: fn() },
   argTypes: {
     children: { control: 'text' },
     primaryButton: { control: 'text' },

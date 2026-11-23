@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { DialogFooter } from './DialogFooter';
+import { pick } from '../storyLabels';
 import { Button } from '../Button/Button';
 
 const meta = {
@@ -22,6 +23,7 @@ const meta = {
       </div>
     ),
   ],
+  args: { tertiaryButton: 'Button', secondaryButton: 'Button', primaryButton: 'Button' },
   parameters: {
     docs: {
       description: {
@@ -139,7 +141,9 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: (args) => {
+    const text = pick(args, ['tertiaryButton', 'secondaryButton', 'primaryButton']);
+    return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 24 }}>
       {(
         [
@@ -153,9 +157,10 @@ export const AllVariants: Story = {
       ).map(({ label, width, props }) => (
         <div key={label} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4, width, maxWidth: '100%' }}>
           <span style={{ fontSize: 11, color: '#888' }}>{label}</span>
-          <DialogFooter {...props} />
+          <DialogFooter {...text} {...props} />
         </div>
       ))}
     </div>
-  ),
+    );
+  },
 };

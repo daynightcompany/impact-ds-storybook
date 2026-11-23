@@ -12,6 +12,9 @@ import { Search } from '../Search/Search';
 import { Tab } from '../Tab/Tab';
 import { TabList } from '../TabList/TabList';
 import { TextInputGroup } from '../TextInputGroup/TextInputGroup';
+import { labelList, type WithLabels } from '../storyLabels';
+
+type DialogArgs = WithLabels<typeof Dialog>;
 
 const COUNTRIES = [
   'Estonia',
@@ -27,11 +30,11 @@ const COUNTRIES = [
 ];
 
 /** The Figma list of the Select form: a Cell group of checkbox cells, the first one checked. */
-function Countries({ count = COUNTRIES.length }: { count?: number }) {
+function Countries({ labels }: { labels: string }) {
   return (
     <CellGroup type="Checkbox" aria-label="Countries">
-      {COUNTRIES.slice(0, count).map((country, index) => (
-        <CellSelector key={country} defaultChecked={index === 0}>
+      {labelList(labels).map((country, index) => (
+        <CellSelector key={`${index}-${country}`} defaultChecked={index === 0}>
           {country}
         </CellSelector>
       ))}
@@ -54,6 +57,7 @@ const meta = {
     search: { control: 'boolean' },
     tabs: { control: 'boolean' },
     title: { control: 'text' },
+    labels: { description: 'The labels of the list of the Select form, separated by commas.' },
     width: { control: 'number' },
     children: { control: false },
     modal: { table: { disable: true } },
@@ -80,20 +84,20 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Dialog>;
+} satisfies Meta<DialogArgs>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<DialogArgs>;
 
 /** Figma Form=Default as drawn: every boolean on and the placeholders in the slots. */
 export const Default: Story = {};
 
 /** Figma Form=Select: Search, Tabs and a list of ten checkbox cells. */
 export const Select: Story = {
-  args: { form: 'Select' },
-  render: (args) => (
+  args: { form: 'Select', labels: COUNTRIES.join(', ') },
+  render: ({ labels, ...args }) => (
     <Dialog {...args}>
-      <Countries />
+      <Countries labels={labels} />
     </Dialog>
   ),
 };
@@ -150,10 +154,10 @@ export const FieldsOnly: Story = {
 
 /** Select without the Search and Tabs: a plain list in a dialog. */
 export const SelectListOnly: Story = {
-  args: { form: 'Select', search: false, tabs: false },
-  render: (args) => (
+  args: { form: 'Select', search: false, tabs: false, labels: COUNTRIES.slice(0, 6).join(', ') },
+  render: ({ labels, ...args }) => (
     <Dialog {...args}>
-      <Countries count={6} />
+      <Countries labels={labels} />
     </Dialog>
   ),
 };
@@ -169,10 +173,10 @@ export const WithoutFooter: Story = {
  * With a reduced-motion preference it only appears and disappears.
  */
 export const Modal: Story = {
-  args: { form: 'Select', title: 'Countries' },
+  args: { form: 'Select', title: 'Countries', labels: COUNTRIES.join(', ') },
   // The play function opens it: wait for the entrance to end before the snapshot.
   parameters: { layout: 'padded', chromatic: { delay: 700 } },
-  render: function Render(args) {
+  render: function Render({ labels, ...args }) {
     const [open, setOpen] = useState(false);
     return (
       <>
@@ -205,7 +209,7 @@ export const Modal: Story = {
             />
           }
         >
-          <Countries />
+          <Countries labels={labels} />
         </Dialog>
       </>
     );
@@ -225,11 +229,12 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  args: { labels: COUNTRIES.join(', ') },
+  render: ({ title, labels }) => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 48, alignItems: 'flex-start' }}>
-      <Dialog form="Default" title="Title" />
-      <Dialog form="Select" title="Title">
-        <Countries />
+      <Dialog form="Default" title={title} />
+      <Dialog form="Select" title={title}>
+        <Countries labels={labels} />
       </Dialog>
     </div>
   ),

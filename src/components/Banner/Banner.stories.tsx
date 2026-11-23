@@ -71,13 +71,23 @@ export const Promo: Story = {
 
 /** The five Figma variants on one canvas, like the component page. */
 export const AllLayouts: Story = {
-  render: () => (
+  render: ({ title, children, tertiaryButton, secondaryButton, primaryButton, link }) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <Banner button="Icon" onClose={fn()} />
-      <Banner button="Ghost" />
-      <Banner button="Prim & Sec" />
-      <Banner button="None" onClose={fn()} />
-      <Banner button="Primary" />
+      <Banner button="Icon" title={title} onClose={fn()}>
+        {children}
+      </Banner>
+      <Banner button="Ghost" title={title} tertiaryButton={tertiaryButton}>
+        {children}
+      </Banner>
+      <Banner button="Prim & Sec" title={title} secondaryButton={secondaryButton} primaryButton={primaryButton}>
+        {children}
+      </Banner>
+      <Banner button="None" link={link} onClose={fn()}>
+        {children}
+      </Banner>
+      <Banner button="Primary" primaryButton={primaryButton}>
+        {children}
+      </Banner>
     </div>
   ),
 };

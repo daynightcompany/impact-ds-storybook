@@ -1,11 +1,25 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CardRow } from './CardRow';
 import { CardWithIcons } from '../CardWithIcons/CardWithIcons';
+import { labelList, type WithLabels } from '../storyLabels';
+
+type CardRowArgs = WithLabels<typeof CardRow>;
+
+/** One card for each of the comma-separated labels (their titles). */
+const cards = (labels: string, cta: boolean) =>
+  labelList(labels).map((label, index) => (
+    <CardWithIcons key={index} cta={cta}>
+      {label}
+    </CardWithIcons>
+  ));
 
 const meta = {
   title: 'Impact DS/Card row',
   component: CardRow,
   tags: ['autodocs'],
+  argTypes: { labels: { description: 'The titles of the cards, separated by commas.' } },
+  args: { labels: 'Title, Title, Title' },
+  render: ({ labels, ...args }: CardRowArgs) => <CardRow {...args}>{cards(labels, false)}</CardRow>,
   parameters: {
     layout: 'fullscreen',
     docs: {
@@ -15,10 +29,10 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof CardRow>;
+} satisfies Meta<CardRowArgs>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<CardRowArgs>;
 
 /** Figma default: three cards without buttons. */
 export const Default: Story = {};
@@ -26,9 +40,7 @@ export const Default: Story = {};
 /** The cards of the Figma default have no buttons; here they keep theirs (`cta` on). */
 export const WithButtons: Story = {
   name: 'With buttons',
-  args: {
-    children: [0, 1, 2].map((index) => <CardWithIcons key={index} />),
-  },
+  render: ({ labels, ...args }) => <CardRow {...args}>{cards(labels, true)}</CardRow>,
 };
 
 /** At a narrow width the cards go one under the other. */

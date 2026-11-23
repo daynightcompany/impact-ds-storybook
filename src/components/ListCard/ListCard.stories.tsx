@@ -1,12 +1,26 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ListCard } from './ListCard';
+import { CellList } from '../CellList/CellList';
+import { Divider } from '../Divider/Divider';
+import { labelList, type WithLabels } from '../storyLabels';
+
+type ListCardArgs = WithLabels<typeof ListCard>;
+
+/** One row for each of the comma-separated labels, with a Divider between the rows. */
+const rows = (labels: string) =>
+  labelList(labels).flatMap((label, index) => [
+    ...(index ? [<Divider key={`divider-${index}`} aria-hidden="true" />] : []),
+    <CellList key={`row-${index}`}>{label}</CellList>,
+  ]);
 
 const meta = {
   title: 'Impact DS/List card',
   component: ListCard,
   tags: ['autodocs'],
-  args: { showTopContainer: false, showLabel: true, showTextBlock: true },
+  args: { showTopContainer: false, showLabel: true, showTextBlock: true, subtitle: 'Subtitle', labels: 'Title, Title, Title' },
+  render: ({ labels, ...args }: ListCardArgs) => <ListCard {...args}>{rows(labels)}</ListCard>,
   argTypes: {
+    labels: { description: 'The labels of the rows of the list, separated by commas.' },
     label: { control: 'text' },
     title: { control: 'text' },
     subtitle: { control: 'text' },
@@ -29,10 +43,10 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof ListCard>;
+} satisfies Meta<ListCardArgs>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<ListCardArgs>;
 
 /** Figma default: three rows, without the top container. */
 export const Default: Story = {};
@@ -77,12 +91,21 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 400px))', alignItems: 'start', gap: 24 }}>
-      <ListCard />
-      <ListCard showTopContainer />
-      <ListCard showTopContainer showLabel={false} />
-      <ListCard showTopContainer showTextBlock={false} />
-    </div>
-  ),
+  render: ({ label, title, subtitle, labels }) => {
+    const text = { label, title, subtitle };
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 400px))', alignItems: 'start', gap: 24 }}>
+        <ListCard {...text}>{rows(labels)}</ListCard>
+        <ListCard {...text} showTopContainer>
+          {rows(labels)}
+        </ListCard>
+        <ListCard {...text} showTopContainer showLabel={false}>
+          {rows(labels)}
+        </ListCard>
+        <ListCard {...text} showTopContainer showTextBlock={false}>
+          {rows(labels)}
+        </ListCard>
+      </div>
+    );
+  },
 };

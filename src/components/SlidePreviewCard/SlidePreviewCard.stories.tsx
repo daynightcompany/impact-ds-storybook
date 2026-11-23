@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { SlidePreviewCard } from './SlidePreviewCard';
@@ -11,7 +11,7 @@ const SLIDES = 4;
 const SHOW_TIME = 3000;
 
 /** The cards of the slides: the one at `slide` (counted from 1) is Active, the others go to their slide when they are pressed. */
-function Cards({ slide, onSlide }: { slide: number; onSlide: (slide: number) => void }) {
+function Cards({ slide, onSlide, title }: { slide: number; onSlide: (slide: number) => void; title?: ReactNode }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8, width: 272, maxWidth: '100%' }}>
       {Array.from({ length: SLIDES }, (_, index) => {
@@ -21,7 +21,9 @@ function Cards({ slide, onSlide }: { slide: number; onSlide: (slide: number) => 
             key={index}
             state={active ? 'Active' : 'Inactive'}
             onClick={active ? undefined : () => onSlide(index + 1)}
-          />
+          >
+            {title}
+          </SlidePreviewCard>
         );
       })}
     </div>
@@ -68,11 +70,11 @@ export const LongTitle: Story = {
 /** A list of previews: one is Active, the others go to their slide when they are pressed. */
 export const InAList: Story = {
   name: 'In a list',
-  render: () => (
+  render: ({ children }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8, width: 272, maxWidth: '100%' }}>
-      <SlidePreviewCard state="Inactive" />
-      <SlidePreviewCard state="Active" />
-      <SlidePreviewCard state="Inactive" />
+      <SlidePreviewCard state="Inactive">{children}</SlidePreviewCard>
+      <SlidePreviewCard state="Active">{children}</SlidePreviewCard>
+      <SlidePreviewCard state="Inactive">{children}</SlidePreviewCard>
     </div>
   ),
 };
@@ -87,10 +89,10 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ children }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 24, width: 272, maxWidth: '100%' }}>
-      <SlidePreviewCard state="Active" />
-      <SlidePreviewCard state="Inactive" />
+      <SlidePreviewCard state="Active">{children}</SlidePreviewCard>
+      <SlidePreviewCard state="Inactive">{children}</SlidePreviewCard>
       <SlidePreviewCard state="Active">{LONG_TITLE}</SlidePreviewCard>
     </div>
   ),
@@ -100,9 +102,9 @@ export const AllVariants: Story = {
 export const ManualDemo: Story = {
   name: 'Manual demo',
   parameters: { chromatic: { disableSnapshot: true }, docs: { source: { type: 'code' } } },
-  render: function Render() {
+  render: function Render({ children }) {
     const [slide, setSlide] = useState(1);
-    return <Cards slide={slide} onSlide={setSlide} />;
+    return <Cards slide={slide} onSlide={setSlide} title={children} />;
   },
 };
 
@@ -110,11 +112,11 @@ export const ManualDemo: Story = {
 export const TimerDemo: Story = {
   name: 'Timer demo',
   parameters: { chromatic: { disableSnapshot: true }, docs: { source: { type: 'code' } } },
-  render: function Render() {
+  render: function Render({ children }) {
     const [slide, setSlide] = useState(1);
     return (
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', justifyItems: 'start', gap: 'var(--breakpoint-spacing-m)' }}>
-        <Cards slide={slide} onSlide={setSlide} />
+        <Cards slide={slide} onSlide={setSlide} title={children} />
         <SlideTimer slide={slide} count={SLIDES} duration={SHOW_TIME} showSlider={false} onSlideChange={setSlide} />
       </div>
     );

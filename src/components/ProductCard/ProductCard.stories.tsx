@@ -67,14 +67,14 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ productName }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 32 }}>
-      <ProductCard size="L" />
+      <ProductCard size="L" productName={productName} />
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 32, flexWrap: 'wrap' }}>
-        <ProductCard size="M" />
-        <ProductCard size="M" labels={false} />
-        <ProductCard size="S" />
-        <ProductCard size="S" labels={false} />
+        <ProductCard size="M" productName={productName} />
+        <ProductCard size="M" productName={productName} labels={false} />
+        <ProductCard size="S" productName={productName} />
+        <ProductCard size="S" productName={productName} labels={false} />
       </div>
     </div>
   ),

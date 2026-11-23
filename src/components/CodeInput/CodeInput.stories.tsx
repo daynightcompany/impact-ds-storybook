@@ -50,7 +50,7 @@ export const Complete: Story = {
 };
 
 export const WithHelperText: Story = {
-  args: { helperText: true, link: true },
+  args: { helperText: 'Helper text', link: 'Link' },
 };
 
 export const ErrorMessage: Story = {

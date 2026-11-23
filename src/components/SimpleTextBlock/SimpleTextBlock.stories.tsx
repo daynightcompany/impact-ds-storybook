@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SimpleTextBlock } from './SimpleTextBlock';
+import { pick } from '../storyLabels';
 
 const meta = {
   title: 'Impact DS/Simple text block',
   component: SimpleTextBlock,
   tags: ['autodocs'],
+  args: { eyebrow: 'H6 text' },
   argTypes: {
     size: { control: 'inline-radio', options: ['L', 'M'] },
     eyebrow: { control: 'text' },
@@ -54,14 +56,17 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 32 }}>
-      <SimpleTextBlock size="L" />
-      <SimpleTextBlock size="L" eyebrow={false} />
-      <SimpleTextBlock size="L" subtitle={false} />
-      <SimpleTextBlock size="M" />
-      <SimpleTextBlock size="M" eyebrow={false} />
-      <SimpleTextBlock size="M" subtitle={false} />
-    </div>
-  ),
+  render: (args) => {
+    const text = pick(args, ['eyebrow', 'children', 'subtitle']);
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 32 }}>
+        <SimpleTextBlock {...text} size="L" />
+        <SimpleTextBlock {...text} size="L" eyebrow={false} />
+        <SimpleTextBlock {...text} size="L" subtitle={false} />
+        <SimpleTextBlock {...text} size="M" />
+        <SimpleTextBlock {...text} size="M" eyebrow={false} />
+        <SimpleTextBlock {...text} size="M" subtitle={false} />
+      </div>
+    );
+  },
 };

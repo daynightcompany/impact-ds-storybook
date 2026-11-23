@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TextStyle } from './TextStyle';
+import { pick } from '../storyLabels';
 
 const meta = {
   title: 'Impact DS/Text style',
@@ -58,11 +59,14 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 96 }}>
-      {(['Primary', 'Secondary', 'Tertiary'] as const).map((hierarchy) => (
-        <TextStyle key={hierarchy} hierarchy={hierarchy} />
-      ))}
-    </div>
-  ),
+  render: (args) => {
+    const text = pick(args, ['title', 'children', 'disclaimer']);
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 96 }}>
+        {(['Primary', 'Secondary', 'Tertiary'] as const).map((hierarchy) => (
+          <TextStyle key={hierarchy} {...text} hierarchy={hierarchy} />
+        ))}
+      </div>
+    );
+  },
 };

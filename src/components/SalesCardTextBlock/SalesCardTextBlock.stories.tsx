@@ -1,12 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { SalesCardTextBlock } from './SalesCardTextBlock';
+import { pick } from '../storyLabels';
 
 const meta = {
   title: 'Impact DS/Sales card text block',
   component: SalesCardTextBlock,
   tags: ['autodocs'],
-  args: { onPrimaryClick: fn(), onSecondaryClick: fn() },
+  args: {
+    fullPrice: '199.99 €',
+    discountPrice: '234.99 €',
+    productName: 'Placeholder Title',
+    slogan: 'Dynamic Vocal Microphone',
+    primaryButton: 'Button',
+    secondaryButton: 'Button',
+    onPrimaryClick: fn(),
+    onSecondaryClick: fn(),
+  },
   argTypes: {
     fullPrice: { control: 'text' },
     discountPrice: { control: 'text' },
@@ -69,11 +79,14 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 32 }}>
-      <SalesCardTextBlock />
-      <SalesCardTextBlock discountPrice={false} />
-      <SalesCardTextBlock secondaryButton={false} />
-    </div>
-  ),
+  render: (args) => {
+    const text = pick(args, ['fullPrice', 'discountPrice', 'productName', 'slogan', 'primaryButton', 'secondaryButton']);
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 32 }}>
+        <SalesCardTextBlock {...text} />
+        <SalesCardTextBlock {...text} discountPrice={false} />
+        <SalesCardTextBlock {...text} secondaryButton={false} />
+      </div>
+    );
+  },
 };

@@ -2,6 +2,30 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TabList } from './TabList';
 import { Tab } from '../Tab/Tab';
+import { labelList, type WithLabels } from '../storyLabels';
+
+type TabListArgs = WithLabels<typeof TabList>;
+
+/** The value of a tab is its label in lower case, so the labels can be edited in the Controls. */
+const slug = (label: string) => label.toLowerCase().replace(/\s+/g, '-');
+
+const PAGE_LABELS = Array.from({ length: 9 }, (_, index) => `Page ${index + 1}`).join(', ');
+
+/** The tabs of the list, one for each of the comma-separated `labels`. */
+function renderTabs({ labels, ...args }: TabListArgs, mode: 'text' | 'pages' | 'icons' = 'text') {
+  const items = labelList(labels);
+  const values = items.map(slug);
+  const defaultValue = args.defaultValue !== undefined && values.includes(args.defaultValue) ? args.defaultValue : values[0];
+  return (
+    <TabList key={labels} {...args} defaultValue={defaultValue}>
+      {items.map((label) => (
+        <Tab key={label} value={slug(label)} icon={mode === 'icons' ? 'Only' : 'False'} aria-label={mode === 'text' ? undefined : label}>
+          {label}
+        </Tab>
+      ))}
+    </TabList>
+  );
+}
 
 const meta = {
   title: 'Impact DS/Tab list',
@@ -13,7 +37,10 @@ const meta = {
     orientation: { control: 'select', options: ['Horizontal', 'Vertical'] },
     overflow: { control: 'inline-radio', options: ['none', 'menu'] },
     moreLabel: { control: 'text' },
+    labels: { description: 'The labels of the tabs, separated by commas.' },
   },
+  args: { labels: 'Overview, Details, Activity, Settings' },
+  render: (args: TabListArgs) => renderTabs(args),
   parameters: {
     docs: {
       description: {
@@ -22,75 +49,67 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof TabList>;
+} satisfies Meta<TabListArgs>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
   args: { variant: 'Primary', size: 'L', orientation: 'Horizontal', defaultValue: 'overview', 'aria-label': 'Sections' },
-  render: (args) => (
-    <TabList {...args}>
-      <Tab value="overview">Overview</Tab>
-      <Tab value="details">Details</Tab>
-      <Tab value="activity">Activity</Tab>
-      <Tab value="settings">Settings</Tab>
-    </TabList>
-  ),
 };
 
 export const Secondary: Story = {
   args: { variant: 'Secondary', size: 'L', orientation: 'Horizontal', defaultValue: 'overview', 'aria-label': 'Sections' },
-  render: Primary.render,
 };
 
 /** Size M is not in Figma yet: it is built like the Button M and the Chip M, 40 high. */
 export const Medium: Story = {
   args: { variant: 'Primary', size: 'M', orientation: 'Horizontal', defaultValue: 'overview', 'aria-label': 'Sections' },
-  render: Primary.render,
 };
 
 export const MediumSecondary: Story = {
   name: 'Medium secondary',
   args: { variant: 'Secondary', size: 'M', orientation: 'Horizontal', defaultValue: 'overview', 'aria-label': 'Sections' },
-  render: Primary.render,
 };
 
 export const ExtraLarge: Story = {
   args: { variant: 'Primary', size: 'XL', orientation: 'Horizontal', defaultValue: 'overview', 'aria-label': 'Sections' },
-  render: Primary.render,
 };
 
 export const Vertical: Story = {
   args: { variant: 'Primary', size: 'XL', orientation: 'Vertical', defaultValue: 'overview', 'aria-label': 'Sections' },
-  render: Primary.render,
 };
 
 export const VerticalSecondary: Story = {
   args: { variant: 'Secondary', size: 'XL', orientation: 'Vertical', defaultValue: 'overview', 'aria-label': 'Sections' },
-  render: Primary.render,
 };
 
 export const WithIcons: Story = {
-  args: { variant: 'Primary', size: 'L', orientation: 'Horizontal', defaultValue: 'overview', 'aria-label': 'Sections' },
-  render: (args) => (
-    <TabList {...args}>
-      <Tab value="overview" icon="Leading">Overview</Tab>
-      <Tab value="details" icon="Trailing">Details</Tab>
-      <Tab value="settings" icon="Only" aria-label="Settings" />
-    </TabList>
-  ),
+  args: { variant: 'Primary', size: 'L', orientation: 'Horizontal', defaultValue: 'overview', 'aria-label': 'Sections', labels: 'Overview, Details' },
+  render: ({ labels, ...args }) => {
+    const [first = '', second = ''] = labelList(labels);
+    return (
+      <TabList key={labels} {...args} defaultValue={slug(first)}>
+        <Tab value={slug(first)} icon="Leading">{first}</Tab>
+        <Tab value={slug(second)} icon="Trailing">{second}</Tab>
+        <Tab value="settings" icon="Only" aria-label="Settings" />
+      </TabList>
+    );
+  },
 };
 
 export const WithDisabledTab: Story = {
-  args: { variant: 'Secondary', size: 'L', orientation: 'Horizontal', defaultValue: 'overview', 'aria-label': 'Sections' },
-  render: (args) => (
-    <TabList {...args}>
-      <Tab value="overview">Overview</Tab>
-      <Tab value="details" disabled>Details</Tab>
-      <Tab value="activity">Activity</Tab>
-    </TabList>
-  ),
+  args: { variant: 'Secondary', size: 'L', orientation: 'Horizontal', defaultValue: 'overview', 'aria-label': 'Sections', labels: 'Overview, Details, Activity' },
+  render: ({ labels, ...args }) => {
+    const items = labelList(labels);
+    return (
+      <TabList key={labels} {...args} defaultValue={slug(items[0] ?? '')}>
+        {items.map((label, index) => (
+          <Tab key={label} value={slug(label)} disabled={index === 1}>{label}</Tab>
+        ))}
+      </TabList>
+    );
+  },
 };
 
 const PANELS: Record<string, string> = {
@@ -119,22 +138,15 @@ function TabsWithPanelsDemo() {
 
 /** Controlled list with a panel: the app owns `value` and the panels. */
 export const WithPanels: Story = {
+  argTypes: { labels: { table: { disable: true } } },
   render: () => <TabsWithPanelsDemo />,
 };
-
-const PAGES = Array.from({ length: 9 }, (_, index) => `page-${index + 1}`);
-
-const pageTabs = (orientation: 'Horizontal' | 'Vertical') =>
-  PAGES.map((id, index) => (
-    <Tab key={id} value={id} icon={orientation === 'Vertical' ? 'Only' : 'False'} aria-label={`Page ${index + 1}`}>
-      {`Page ${index + 1}`}
-    </Tab>
-  ));
 
 /** Without `overflow` the row does not wrap: it scrolls sideways when the tabs are wider than the room (drag the corner of the frame to change its width). */
 export const ScrollsSideways: Story = {
   name: 'Scrolls sideways',
-  args: { variant: 'Primary', size: 'L', orientation: 'Horizontal', defaultValue: 'page-1', 'aria-label': 'Pages, scrolling' },
+  args: { variant: 'Primary', size: 'L', orientation: 'Horizontal', defaultValue: 'page-1', 'aria-label': 'Pages, scrolling', labels: PAGE_LABELS },
+  render: (args) => renderTabs(args, 'pages'),
   decorators: [
     (Story) => (
       <div style={{ boxSizing: 'border-box', width: 360, maxWidth: '100%', padding: 8, overflow: 'hidden', resize: 'horizontal', border: '1px dashed #888' }}>
@@ -142,7 +154,6 @@ export const ScrollsSideways: Story = {
       </div>
     ),
   ],
-  render: (args) => <TabList {...args}>{pageTabs('Horizontal')}</TabList>,
 };
 
 /** The selected tab is out of view: the row is scrolled to it, and it scrolls to the tab that is selected next. */
@@ -164,6 +175,7 @@ export const OverflowMenu: Story = {
     'aria-label': 'Pages',
     overflow: 'menu',
     moreLabel: 'More pages',
+    labels: PAGE_LABELS,
   },
   decorators: [
     (Story) => (
@@ -172,7 +184,7 @@ export const OverflowMenu: Story = {
       </div>
     ),
   ],
-  render: (args) => <TabList {...args}>{pageTabs('Horizontal')}</TabList>,
+  render: (args) => renderTabs(args, 'pages'),
 };
 
 /** The selected tab is one of the hidden ones: the "…" button has the selected look, and the menu marks the tab. */
@@ -202,5 +214,5 @@ export const OverflowMenuVertical: Story = {
       </div>
     ),
   ],
-  render: (args) => <TabList {...args}>{pageTabs('Vertical')}</TabList>,
+  render: (args) => renderTabs(args, 'icons'),
 };

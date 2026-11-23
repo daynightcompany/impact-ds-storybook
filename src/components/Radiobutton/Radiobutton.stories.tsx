@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { labelList, type WithLabels } from '../storyLabels';
 import { Radiobutton } from './Radiobutton';
 
 const meta = {
@@ -43,23 +44,28 @@ export const NoLabel: Story = {
   args: { name: 'story-no-label', label: false },
 };
 
-export const Group: Story = {
-  render: () => (
+export const Group: StoryObj<WithLabels<typeof Radiobutton>> = {
+  args: { labels: 'Option one, Option two, Option three' },
+  argTypes: { labels: { description: 'The labels of the options, separated by commas.' }, children: { table: { disable: true } } },
+  render: ({ labels }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
-      <Radiobutton name="story-group" defaultChecked>Option one</Radiobutton>
-      <Radiobutton name="story-group">Option two</Radiobutton>
-      <Radiobutton name="story-group">Option three</Radiobutton>
+      {labelList(labels).map((label, index) => (
+        <Radiobutton key={`${index}-${label}`} name="story-group" defaultChecked={index === 0}>
+          {label}
+        </Radiobutton>
+      ))}
     </div>
   ),
 };
 
 export const AllVariants: Story = {
-  render: () => (
+  args: { children: 'Label' },
+  render: ({ children }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
-      <Radiobutton name="v1">Label</Radiobutton>
-      <Radiobutton name="v2" defaultChecked>Label</Radiobutton>
-      <Radiobutton name="v3" disabled>Label</Radiobutton>
-      <Radiobutton name="v4" disabled defaultChecked>Label</Radiobutton>
+      <Radiobutton name="v1">{children}</Radiobutton>
+      <Radiobutton name="v2" defaultChecked>{children}</Radiobutton>
+      <Radiobutton name="v3" disabled>{children}</Radiobutton>
+      <Radiobutton name="v4" disabled defaultChecked>{children}</Radiobutton>
     </div>
   ),
 };

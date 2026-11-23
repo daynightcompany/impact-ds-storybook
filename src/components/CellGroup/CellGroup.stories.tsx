@@ -6,6 +6,27 @@ import { CellList } from '../CellList/CellList';
 import { CellSelector } from '../CellSelector/CellSelector';
 import { Avatar } from '../Avatar/Avatar';
 import { Icon } from '../Icon';
+import { labelList, type WithLabels } from '../storyLabels';
+
+type CellGroupArgs = WithLabels<typeof CellGroup>;
+
+/** What each row of the Link group has besides its title. */
+const LINK_ROWS = [
+  { icon: <Icon name="account" /> },
+  { icon: <Icon name="alert" />, subtitle: 'Choose what we email you' },
+  { icon: <Icon name="files" />, label: '2.4 GB' },
+  { avatar: <Avatar type="Initials">DN</Avatar>, subtitle: 'Design Systems Lead' },
+];
+
+type SelectorRow = { value?: string; defaultChecked?: boolean; subtitle?: string };
+
+/** One selector for each of the comma-separated `labels`; in a Radio group a row without a value gets one. */
+const selectors = (labels: string, rows: SelectorRow[] = [], radio = false) =>
+  labelList(labels).map((title, index) => (
+    <CellSelector key={`${index}-${title}`} {...(radio ? { value: `option-${index + 1}` } : {})} {...rows[index]}>
+      {title}
+    </CellSelector>
+  ));
 
 const meta = {
   title: 'Impact DS/Cell group',
@@ -13,6 +34,7 @@ const meta = {
   tags: ['autodocs'],
   argTypes: {
     type: { control: 'select', options: ['Link', 'Radio', 'Switch', 'Checkbox'] },
+    labels: { description: 'The titles of the cells, separated by commas.' },
   },
   args: { onValueChange: fn() },
   decorators: [
@@ -30,62 +52,47 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof CellGroup>;
+} satisfies Meta<CellGroupArgs>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<CellGroupArgs>;
 
 export const Link: Story = {
-  args: { type: 'Link', 'aria-label': 'Settings' },
-  render: (args) => (
+  args: { type: 'Link', 'aria-label': 'Settings', labels: 'Account, Notifications, Storage, Profile' },
+  render: ({ labels, ...args }) => (
     <CellGroup {...args}>
-      <CellList icon={<Icon name="account" />}>Account</CellList>
-      <CellList icon={<Icon name="alert" />} subtitle="Choose what we email you">
-        Notifications
-      </CellList>
-      <CellList icon={<Icon name="files" />} label="2.4 GB">
-        Storage
-      </CellList>
-      <CellList avatar={<Avatar type="Initials">DN</Avatar>} subtitle="Design Systems Lead">
-        Profile
-      </CellList>
+      {labelList(labels).map((title, index) => (
+        <CellList key={`${index}-${title}`} {...LINK_ROWS[index]}>
+          {title}
+        </CellList>
+      ))}
     </CellGroup>
   ),
 };
 
 export const Radio: Story = {
-  args: { type: 'Radio', defaultValue: 'weekly', 'aria-label': 'Digest frequency' },
-  render: (args) => (
-    <CellGroup {...args}>
-      <CellSelector value="daily">Daily</CellSelector>
-      <CellSelector value="weekly" subtitle="Every Monday">
-        Weekly
-      </CellSelector>
-      <CellSelector value="never">Never</CellSelector>
+  args: { type: 'Radio', defaultValue: 'weekly', 'aria-label': 'Digest frequency', labels: 'Daily, Weekly, Never' },
+  render: ({ labels, ...args }) => (
+    <CellGroup key={labels} {...args}>
+      {selectors(labels, [{ value: 'daily' }, { value: 'weekly', subtitle: 'Every Monday' }, { value: 'never' }], true)}
     </CellGroup>
   ),
 };
 
 export const Switch: Story = {
-  args: { type: 'Switch', 'aria-label': 'Notification channels' },
-  render: (args) => (
+  args: { type: 'Switch', 'aria-label': 'Notification channels', labels: 'Email, Push, SMS' },
+  render: ({ labels, ...args }) => (
     <CellGroup {...args}>
-      <CellSelector defaultChecked>Email</CellSelector>
-      <CellSelector subtitle="Only for important updates">Push</CellSelector>
-      <CellSelector>SMS</CellSelector>
+      {selectors(labels, [{ defaultChecked: true }, { subtitle: 'Only for important updates' }])}
     </CellGroup>
   ),
 };
 
 export const Checkbox: Story = {
-  args: { type: 'Checkbox', 'aria-label': 'Topics' },
-  render: (args) => (
+  args: { type: 'Checkbox', 'aria-label': 'Topics', labels: 'Design, Engineering, Product' },
+  render: ({ labels, ...args }) => (
     <CellGroup {...args}>
-      <CellSelector defaultChecked>Design</CellSelector>
-      <CellSelector>Engineering</CellSelector>
-      <CellSelector defaultChecked subtitle="Roadmap and releases">
-        Product
-      </CellSelector>
+      {selectors(labels, [{ defaultChecked: true }, {}, { defaultChecked: true, subtitle: 'Roadmap and releases' }])}
     </CellGroup>
   ),
 };
@@ -105,11 +112,14 @@ function ControlledRadioDemo() {
 }
 
 export const ControlledRadio: Story = {
+  argTypes: { labels: { table: { disable: true } } },
   render: () => <ControlledRadioDemo />,
 };
 
 export const AllTypes: Story = {
+  args: { labels: 'Title, Title, Title' },
   parameters: {
+    // Snapshot both breakpoint modes so a Mobile regression is caught too.
     chromatic: {
       modes: {
         desktop: { breakpoint: 'desktop' },
@@ -117,27 +127,21 @@ export const AllTypes: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ labels }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 32, width: 420, maxWidth: '100%' }}>
       <CellGroup type="Link" aria-label="Link group">
-        <CellList>Title</CellList>
-        <CellList>Title</CellList>
-        <CellList>Title</CellList>
+        {labelList(labels).map((title, index) => (
+          <CellList key={`${index}-${title}`}>{title}</CellList>
+        ))}
       </CellGroup>
       <CellGroup type="Radio" defaultValue="a" aria-label="Radio group">
-        <CellSelector value="a">Title</CellSelector>
-        <CellSelector value="b">Title</CellSelector>
-        <CellSelector value="c">Title</CellSelector>
+        {selectors(labels, [{ value: 'a' }, { value: 'b' }, { value: 'c' }], true)}
       </CellGroup>
       <CellGroup type="Switch" aria-label="Switch group">
-        <CellSelector>Title</CellSelector>
-        <CellSelector defaultChecked>Title</CellSelector>
-        <CellSelector>Title</CellSelector>
+        {selectors(labels, [{}, { defaultChecked: true }])}
       </CellGroup>
       <CellGroup type="Checkbox" aria-label="Checkbox group">
-        <CellSelector defaultChecked>Title</CellSelector>
-        <CellSelector>Title</CellSelector>
-        <CellSelector>Title</CellSelector>
+        {selectors(labels, [{ defaultChecked: true }])}
       </CellGroup>
     </div>
   ),

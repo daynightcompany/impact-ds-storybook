@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { ImageCarouselText, ImageCarouselTextLayers } from './ImageCarouselText';
+import { pick } from '../storyLabels';
 
 /** Figma shows four items in the carousel. */
 const ITEMS = 4;
@@ -13,7 +14,7 @@ const meta = {
   title: 'Impact DS/Image carousel text',
   component: ImageCarouselText,
   tags: ['autodocs'],
-  args: { state: 'Active' },
+  args: { state: 'Active', subtitle: 'Placeholder subtitle' },
   argTypes: {
     state: { control: 'inline-radio', options: ['Active', 'Inactive'] },
     children: { control: 'text' },
@@ -64,19 +65,22 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 32 }}>
-      <ImageCarouselText state="Active" />
-      <ImageCarouselText state="Inactive" />
-    </div>
-  ),
+  render: (args) => {
+    const text = pick(args, ['children', 'subtitle']);
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 32 }}>
+        <ImageCarouselText {...text} state="Active" />
+        <ImageCarouselText {...text} state="Inactive" />
+      </div>
+    );
+  },
 };
 
 /** Press an Inactive item to go to its picture: it becomes the Active one, and the one that was Active goes back to Inactive. The change eases. */
 export const ManualDemo: Story = {
   name: 'Manual demo',
   parameters: { chromatic: { disableSnapshot: true }, docs: { source: { type: 'code' } } },
-  render: function Render() {
+  render: function Render({ children, subtitle }) {
     const [slide, setSlide] = useState(1);
     return (
       <ImageCarouselTextLayers>
@@ -86,8 +90,11 @@ export const ManualDemo: Story = {
             <ImageCarouselText
               key={index}
               state={active ? 'Active' : 'Inactive'}
+              subtitle={subtitle}
               onClick={active ? undefined : () => setSlide(index + 1)}
-            />
+            >
+              {children}
+            </ImageCarouselText>
           );
         })}
       </ImageCarouselTextLayers>
@@ -99,7 +106,7 @@ export const ManualDemo: Story = {
 export const TimerDemo: Story = {
   name: 'Timer demo',
   parameters: { chromatic: { disableSnapshot: true }, docs: { source: { type: 'code' } } },
-  render: function Render() {
+  render: function Render({ children, subtitle }) {
     const [slide, setSlide] = useState(1);
     return (
       <ImageCarouselTextLayers>
@@ -109,10 +116,13 @@ export const TimerDemo: Story = {
             <ImageCarouselText
               key={index}
               state={active ? 'Active' : 'Inactive'}
+              subtitle={subtitle}
               duration={SHOW_TIME}
               onProgressEnd={() => setSlide((current) => (current % ITEMS) + 1)}
               onClick={active ? undefined : () => setSlide(index + 1)}
-            />
+            >
+              {children}
+            </ImageCarouselText>
           );
         })}
       </ImageCarouselTextLayers>

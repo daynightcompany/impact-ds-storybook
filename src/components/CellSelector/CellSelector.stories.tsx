@@ -71,6 +71,7 @@ export const Disabled: Story = {
 };
 
 export const AllVariants: Story = {
+  args: { children: 'Title', subtitle: 'Subtitle' },
   parameters: {
     // Snapshot both breakpoint modes so a Mobile regression is caught too.
     chromatic: {
@@ -80,7 +81,7 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ children, subtitle: subtitleText }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 24, width: 420, maxWidth: '100%' }}>
       {KINDS.map((kind) => (
         <div key={kind} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4 }}>
@@ -90,14 +91,20 @@ export const AllVariants: Story = {
               <CellSelector
                 key={`${subtitle}-${selected}`}
                 selector={kind}
-                subtitle={subtitle ? 'Subtitle' : undefined}
+                subtitle={subtitle ? subtitleText : undefined}
                 defaultChecked={selected}
                 name={`all-${kind}-${subtitle}-${selected}`}
-              />
+              >
+                {children}
+              </CellSelector>
             )),
           )}
-          <CellSelector selector={kind} showIcon={false} name={`all-${kind}-noicon`} />
-          <CellSelector selector={kind} disabled name={`all-${kind}-disabled`} />
+          <CellSelector selector={kind} showIcon={false} name={`all-${kind}-noicon`}>
+            {children}
+          </CellSelector>
+          <CellSelector selector={kind} disabled name={`all-${kind}-disabled`}>
+            {children}
+          </CellSelector>
         </div>
       ))}
     </div>

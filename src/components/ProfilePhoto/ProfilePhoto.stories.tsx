@@ -48,6 +48,7 @@ export const WithInitials: Story = {
 };
 
 export const AllVariants: Story = {
+  args: { children: 'DN' },
   parameters: {
     chromatic: {
       modes: {
@@ -56,7 +57,7 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ children }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 24 }}>
       {(['add', 'edit'] as const).map((adjustment) => (
         <div key={adjustment} style={{ display: 'flex', flexWrap: 'wrap', gap: 32, alignItems: 'center' }}>
@@ -65,7 +66,7 @@ export const AllVariants: Story = {
           <ProfilePhoto adjustment={adjustment} pressed aria-label="Change profile photo (pressed)" />
           <ProfilePhoto adjustment={adjustment} type="Image" aria-label="Change profile photo" />
           <ProfilePhoto adjustment={adjustment} type="Initials" aria-label="Change profile photo">
-            DN
+            {children}
           </ProfilePhoto>
         </div>
       ))}

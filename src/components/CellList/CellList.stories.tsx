@@ -83,6 +83,7 @@ export const Disabled: Story = {
 };
 
 export const AllVariants: Story = {
+  args: { children: 'Title', subtitle: 'Subtitle', label: 'Label' },
   parameters: {
     chromatic: {
       modes: {
@@ -91,7 +92,7 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ children, subtitle: subtitleText, label }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4, width: 420, maxWidth: '100%' }}>
       {[false, true].map((avatar) =>
         [false, true].map((subtitle) => (
@@ -99,13 +100,17 @@ export const AllVariants: Story = {
             <span style={{ fontSize: 12, color: '#888' }}>
               Avatar {String(avatar)}, Subtitle {String(subtitle)}
             </span>
-            <CellList avatar={avatar} subtitle={subtitle ? 'Subtitle' : undefined} label="Label" />
-            <CellList avatar={avatar} subtitle={subtitle ? 'Subtitle' : undefined} chevron={false} />
+            <CellList avatar={avatar} subtitle={subtitle ? subtitleText : undefined} label={label}>
+              {children}
+            </CellList>
+            <CellList avatar={avatar} subtitle={subtitle ? subtitleText : undefined} chevron={false}>
+              {children}
+            </CellList>
           </div>
         )),
       )}
       <span style={{ fontSize: 12, color: '#888' }}>Icon left off</span>
-      <CellList iconLeft={false} />
+      <CellList iconLeft={false}>{children}</CellList>
     </div>
   ),
 };

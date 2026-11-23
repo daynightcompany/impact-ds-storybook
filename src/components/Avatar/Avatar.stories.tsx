@@ -96,6 +96,7 @@ const STATES = [
 
 /** Figma's Type x Selected x State. The avatars are live too: hover shows Pressed, as in the prototype. */
 export const AllVariants: Story = {
+  args: { children: 'DN' },
   parameters: {
     // Snapshot both breakpoint modes so a Mobile regression is caught too.
     chromatic: {
@@ -105,7 +106,7 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ children }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 24 }}>
       {TYPES.map((type) => (
         <div key={type} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
@@ -120,7 +121,7 @@ export const AllVariants: Story = {
                   onClick={() => {}}
                   aria-label={`${type} avatar, ${state.label.toLowerCase()}`}
                 >
-                  {type === 'Initials' ? 'DN' : undefined}
+                  {type === 'Initials' ? children : undefined}
                 </Avatar>
                 <span style={{ fontSize: 11, color: '#888' }}>{state.label}</span>
               </div>

@@ -32,7 +32,85 @@ const withBreakpoint: Decorator = (Story, context) => {
   return Story();
 };
 
+type ArgTypesEnhancer = NonNullable<Preview['argTypesEnhancers']>[number];
+type ArgsEnhancer = NonNullable<Preview['argsEnhancers']>[number];
+type ArgType = ReturnType<ArgTypesEnhancer>[string];
+
+const hasArg = (args: object | undefined, name: string) => !!args && Object.prototype.hasOwnProperty.call(args, name);
+
+/**
+ * The control an arg has: its type (`text`, `boolean`, `object`, ...) and
+ * whether it is switched off. Storybook has turned a shorthand such as
+ * `control: 'text'` into an object by now, but the types still allow both.
+ */
+function controlOf(argType: ArgType | undefined): { type?: string; disable: boolean } {
+  const control = argType?.control;
+  if (typeof control === 'string') return { type: control, disable: false };
+  if (!control) return { disable: false };
+  return {
+    type: 'type' in control ? control.type : undefined,
+    disable: 'disable' in control && !!control.disable,
+  };
+}
+
+/**
+ * The text a label prop shows when nothing is passed: the string default of a
+ * prop typed string or ReactNode (children, titles), read from the component.
+ */
+function defaultText(argType: ArgType | undefined): string | undefined {
+  const type = argType?.type;
+  const holdsText = typeof type === 'object' && (type.name === 'string' || (type.name === 'other' && type.value === 'ReactNode'));
+  const summary = argType?.table?.defaultValue?.summary;
+  const match = holdsText && typeof summary === 'string' ? /^(['"])(.+)\1$/s.exec(summary) : null;
+  return match ? match[2].replace(/\\(['"\\])/g, '$1') : undefined;
+}
+
+/**
+ * Text fields for labels. Storybook shows a prop typed ReactNode (children,
+ * titles) as a JSON box and a prop typed boolean | ReactNode (helper text,
+ * error, buttons of a footer) as a switch, so a label could not be typed in.
+ * Wherever a story passes a string, or the component has a string default,
+ * that arg gets a plain text field; selects, radios, colours and dates keep
+ * their own controls.
+ *
+ * Second pass, so it runs after Storybook has inferred the controls.
+ */
+const textFieldForStrings: ArgTypesEnhancer = ({ argTypes, initialArgs }) => {
+  const result = { ...argTypes };
+  for (const name of new Set([...Object.keys(argTypes), ...Object.keys(initialArgs ?? {})])) {
+    const argType = result[name];
+    const isText =
+      typeof initialArgs?.[name] === 'string' || (!hasArg(initialArgs, name) && defaultText(argType) !== undefined);
+    if (!isText) continue;
+    const { type, disable } = controlOf(argType);
+    if (disable || (type !== undefined && type !== 'object' && type !== 'boolean')) continue;
+    result[name] = { ...argType, name, control: { type: 'text' } };
+  }
+  return result;
+};
+textFieldForStrings.secondPass = true;
+
+/**
+ * Fills those text fields with the text that is on the screen, so the Controls
+ * show what a label says now and it can be edited in place. The value is the
+ * component's own default, so nothing changes in the story.
+ */
+const showDefaultTexts: ArgsEnhancer = ({ argTypes, initialArgs }) => {
+  const added: Record<string, string> = {};
+  for (const [name, argType] of Object.entries(argTypes)) {
+    if (hasArg(initialArgs, name) || argType.table?.disable) continue;
+    const { type, disable } = controlOf(argType);
+    if (disable || type !== 'text') continue;
+    const text = defaultText(argType);
+    if (text !== undefined) added[name] = text;
+  }
+  return added;
+};
+
 const preview: Preview = {
+  argTypesEnhancers: [textFieldForStrings],
+  argsEnhancers: [showDefaultTexts],
+
   parameters: {
     controls: {
       matchers: {

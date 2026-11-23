@@ -1,12 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { ComplexTextBlock } from './ComplexTextBlock';
+import { pick } from '../storyLabels';
 
 const meta = {
   title: 'Impact DS/Complex text block',
   component: ComplexTextBlock,
   tags: ['autodocs'],
-  args: { onPrimaryClick: fn(), onSecondaryClick: fn() },
+  args: {
+    uptitle: 'H6 text',
+    title: 'Text H1',
+    subtitle: 'H5',
+    primaryButton: 'Button label text',
+    secondaryButton: 'Button label text',
+    onPrimaryClick: fn(),
+    onSecondaryClick: fn(),
+  },
   argTypes: {
     uptitle: { control: 'text' },
     title: { control: 'text' },
@@ -69,11 +78,14 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 32 }}>
-      <ComplexTextBlock />
-      <ComplexTextBlock cta={false} />
-      <ComplexTextBlock uptitle={false} subtitle={false} quote={false} />
-    </div>
-  ),
+  render: (args) => {
+    const text = pick(args, ['uptitle', 'title', 'subtitle', 'quote', 'bodyText', 'primaryButton', 'secondaryButton']);
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 32 }}>
+        <ComplexTextBlock {...text} />
+        <ComplexTextBlock {...text} cta={false} />
+        <ComplexTextBlock {...text} uptitle={false} subtitle={false} quote={false} />
+      </div>
+    );
+  },
 };

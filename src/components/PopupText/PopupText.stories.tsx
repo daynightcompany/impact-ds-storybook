@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { PopupText } from './PopupText';
+import { pick } from '../storyLabels';
 
 const meta = {
   title: 'Impact DS/Popup text',
   component: PopupText,
   tags: ['autodocs'],
-  args: { onCtaClick: fn() },
+  args: { preTitle: 'Teamwork, dream work.', cta: 'Button', onCtaClick: fn() },
   argTypes: {
     headline: { control: 'text' },
     preTitle: { control: 'text' },
@@ -62,12 +63,15 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 64 }}>
-      <PopupText />
-      <PopupText cta={false} />
-      <PopupText preTitle={false} />
-      <PopupText preTitle={false} cta={false} />
-    </div>
-  ),
+  render: (args) => {
+    const text = pick(args, ['headline', 'preTitle', 'cta', 'children']);
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 64 }}>
+        <PopupText {...text} />
+        <PopupText {...text} cta={false} />
+        <PopupText {...text} preTitle={false} />
+        <PopupText {...text} preTitle={false} cta={false} />
+      </div>
+    );
+  },
 };

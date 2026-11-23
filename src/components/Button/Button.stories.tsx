@@ -61,6 +61,7 @@ export const Disabled: Story = {
 };
 
 export const AllVariants: Story = {
+  args: { children: 'Button' },
   parameters: {
     // Snapshot both breakpoint modes so a Mobile regression is caught too.
     chromatic: {
@@ -70,7 +71,7 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ children }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 32 }}>
       {(['M', 'L', 'XL'] as const).map((size) => (
         <div key={size} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
@@ -78,11 +79,11 @@ export const AllVariants: Story = {
           {(['Primary', 'Secondary', 'Tertiary'] as const).map((hierarchy) => (
             <div key={hierarchy} style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
               <span style={{ width: 90, fontSize: 12, color: '#888' }}>{hierarchy}</span>
-              <Button hierarchy={hierarchy} size={size} icon="False">Button</Button>
-              <Button hierarchy={hierarchy} size={size} icon="Leading">Button</Button>
-              <Button hierarchy={hierarchy} size={size} icon="Trailing">Button</Button>
+              <Button hierarchy={hierarchy} size={size} icon="False">{children}</Button>
+              <Button hierarchy={hierarchy} size={size} icon="Leading">{children}</Button>
+              <Button hierarchy={hierarchy} size={size} icon="Trailing">{children}</Button>
               <Button hierarchy={hierarchy} size={size} icon="Only" />
-              <Button hierarchy={hierarchy} size={size} icon="False" disabled>Button</Button>
+              <Button hierarchy={hierarchy} size={size} icon="False" disabled>{children}</Button>
             </div>
           ))}
         </div>

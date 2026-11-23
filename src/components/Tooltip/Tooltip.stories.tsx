@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ComponentProps, useEffect, useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Tooltip, TooltipTrigger } from './Tooltip';
 import { Button } from '../Button/Button';
@@ -26,6 +26,11 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+/** The props of the Tooltip and the text of the button of the demo. */
+type TooltipDemoArgs = ComponentProps<typeof Tooltip> & { trigger: string };
+
+const TRIGGER_ARG = { trigger: { description: 'The text of the button that the tooltip belongs to.' } };
 
 /** The link to the page the story is on: the Storybook page around the preview, else the preview itself. */
 function pageLink(): string {
@@ -77,10 +82,11 @@ function useCopy(): [boolean, (text: string) => void] {
 }
 
 /** Hover the button, or tab to it: the bubble pops up above it, and goes away when the pointer or the focus leaves. Escape closes it. Press the button to copy the link: the bubble then says "Link copied" for two seconds. */
-export const Demo: Story = {
-  args: { icon: false, children: 'Copy the link to this page' },
+export const Demo: StoryObj<TooltipDemoArgs> = {
+  args: { icon: false, children: 'Copy the link to this page', trigger: 'Copy link' },
+  argTypes: TRIGGER_ARG,
   parameters: { chromatic: { disableSnapshot: true }, docs: { source: { type: 'code' } } },
-  render: function Render({ children, icon }) {
+  render: function Render({ children, icon, trigger }) {
     const [copied, copy] = useCopy();
     return (
       <div style={{ display: 'flex', justifyContent: 'center', padding: '64px 0 16px' }}>
@@ -91,7 +97,7 @@ export const Demo: Story = {
           open={copied || undefined}
         >
           <Button hierarchy="Secondary" onClick={() => copy(pageLink())}>
-            Copy link
+            {trigger}
           </Button>
         </TooltipTrigger>
       </div>
@@ -122,15 +128,17 @@ export const Wrapping: Story = {
 };
 
 /** The bubble shown, above its trigger (`open` controls it; leave it out and the trigger decides). Press the button to copy the link: the bubble says "Link copied" for two seconds. */
-export const Open: Story = {
+export const Open: StoryObj<TooltipDemoArgs> = {
+  args: { children: 'Copy the link to this page', trigger: 'Copy link' },
+  argTypes: TRIGGER_ARG,
   parameters: { layout: 'padded', chromatic: { delay: 700 }, docs: { source: { type: 'code' } } },
-  render: function Render() {
+  render: function Render({ children, icon, trigger }) {
     const [copied, copy] = useCopy();
     return (
       <div style={{ display: 'flex', justifyContent: 'center', padding: '64px 0 16px' }}>
-        <TooltipTrigger content={copied ? 'Link copied' : 'Copy the link to this page'} open>
+        <TooltipTrigger content={copied ? 'Link copied' : children} icon={icon} open>
           <Button hierarchy="Secondary" onClick={() => copy(pageLink())}>
-            Copy link
+            {trigger}
           </Button>
         </TooltipTrigger>
       </div>

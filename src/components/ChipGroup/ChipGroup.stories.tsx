@@ -2,11 +2,19 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChipGroup } from './ChipGroup';
 import { Chip } from '../Chip/Chip';
+import { labelList, type WithLabels } from '../storyLabels';
+
+type ChipGroupArgs = WithLabels<typeof ChipGroup>;
+
+const TOPICS = ['Design', 'Engineering', 'Research', 'Marketing', 'Operations', 'Finance', 'Legal', 'Support'];
 
 const meta = {
   title: 'Impact DS/Chip group',
   component: ChipGroup,
   tags: ['autodocs'],
+  argTypes: { labels: { description: 'The labels of the chips, separated by commas.' } },
+  args: { labels: TOPICS.join(', ') },
+  render: ({ labels }: ChipGroupArgs) => <FilterChipsDemo key={labels} topics={labelList(labels)} />,
   parameters: {
     docs: {
       description: {
@@ -15,22 +23,20 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof ChipGroup>;
+} satisfies Meta<ChipGroupArgs>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const TOPICS = ['Design', 'Engineering', 'Research', 'Marketing', 'Operations', 'Finance', 'Legal', 'Support'];
-
-function FilterChipsDemo() {
-  const [selected, setSelected] = useState<string[]>(['Design']);
+function FilterChipsDemo({ topics }: { topics: string[] }) {
+  const [selected, setSelected] = useState<string[]>(topics.slice(0, 1));
   const toggle = (topic: string) =>
     setSelected((prev) => (prev.includes(topic) ? prev.filter((t) => t !== topic) : [...prev, topic]));
   return (
     <div style={{ maxWidth: 420 }}>
       <ChipGroup aria-label="Topics">
-        {TOPICS.map((topic) => (
-          <Chip key={topic} selected={selected.includes(topic)} onClick={() => toggle(topic)}>
+        {topics.map((topic, index) => (
+          <Chip key={`${index}-${topic}`} selected={selected.includes(topic)} onClick={() => toggle(topic)}>
             {topic}
           </Chip>
         ))}
@@ -39,8 +45,8 @@ function FilterChipsDemo() {
   );
 }
 
-function RemovableChipsDemo() {
-  const [items, setItems] = useState(TOPICS.slice(0, 5));
+function RemovableChipsDemo({ topics }: { topics: string[] }) {
+  const [items, setItems] = useState(topics);
   return (
     <div style={{ maxWidth: 420 }}>
       <ChipGroup aria-label="Selected topics">
@@ -61,21 +67,20 @@ function RemovableChipsDemo() {
 }
 
 /** Multiple selection: chips toggle independently. */
-export const FilterChips: Story = {
-  render: () => <FilterChipsDemo />,
-};
+export const FilterChips: Story = {};
 
 /** Removable chips: the close icon drops the chip from the list. */
 export const RemovableChips: Story = {
-  render: () => <RemovableChipsDemo />,
+  args: { labels: TOPICS.slice(0, 5).join(', ') },
+  render: ({ labels }) => <RemovableChipsDemo key={labels} topics={labelList(labels)} />,
 };
 
 export const ExtraLarge: Story = {
-  render: () => (
+  render: ({ labels }) => (
     <div style={{ maxWidth: 520 }}>
       <ChipGroup aria-label="Topics">
-        {TOPICS.map((topic, i) => (
-          <Chip key={topic} size="XL" selected={i === 1}>
+        {labelList(labels).map((topic, i) => (
+          <Chip key={`${i}-${topic}`} size="XL" selected={i === 1}>
             {topic}
           </Chip>
         ))}

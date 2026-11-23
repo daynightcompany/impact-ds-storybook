@@ -44,12 +44,13 @@ export const NoLabel: Story = {
 };
 
 export const AllVariants: Story = {
-  render: () => (
+  args: { children: 'Label' },
+  render: ({ children }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
-      <Checkbox>Label</Checkbox>
-      <Checkbox defaultChecked>Label</Checkbox>
-      <Checkbox disabled>Label</Checkbox>
-      <Checkbox disabled defaultChecked>Label</Checkbox>
+      <Checkbox>{children}</Checkbox>
+      <Checkbox defaultChecked>{children}</Checkbox>
+      <Checkbox disabled>{children}</Checkbox>
+      <Checkbox disabled defaultChecked>{children}</Checkbox>
     </div>
   ),
 };

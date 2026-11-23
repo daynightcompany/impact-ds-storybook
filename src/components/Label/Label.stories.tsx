@@ -43,6 +43,7 @@ export const LargeWithIcon: Story = {
 };
 
 export const AllSizes: Story = {
+  args: { children: 'Label' },
   parameters: {
     // Snapshot both breakpoint modes so a Mobile regression is caught too.
     chromatic: {
@@ -52,13 +53,13 @@ export const AllSizes: Story = {
       },
     },
   },
-  render: () => (
+  render: ({ children }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
       {(['S', 'L'] as const).map((size) => (
         <div key={size} style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
           <span style={{ width: 60, fontSize: 12, color: '#888' }}>Size {size}</span>
-          <Label size={size}>Label</Label>
-          <Label size={size} icon>Label</Label>
+          <Label size={size}>{children}</Label>
+          <Label size={size} icon>{children}</Label>
         </div>
       ))}
     </div>

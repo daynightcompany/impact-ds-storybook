@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { BannerText } from './BannerText';
+import { pick } from '../storyLabels';
 
 const meta = {
   title: 'Impact DS/Banner text',
   component: BannerText,
   tags: ['autodocs'],
-  args: { onButtonClick: fn() },
+  args: { introText: 'Meet Neo', button: 'Button', onButtonClick: fn() },
   argTypes: {
     introText: { control: 'text' },
     button: { control: 'text' },
@@ -72,12 +73,15 @@ export const AllVariants: Story = {
       },
     },
   },
-  render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 48 }}>
-      <BannerText />
-      <BannerText button={false} />
-      <BannerText introText={false} />
-      <BannerText introText={false} button={false} />
-    </div>
-  ),
+  render: (args) => {
+    const text = pick(args, ['introText', 'button', 'children']);
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 48 }}>
+        <BannerText {...text} />
+        <BannerText {...text} button={false} />
+        <BannerText {...text} introText={false} />
+        <BannerText {...text} introText={false} button={false} />
+      </div>
+    );
+  },
 };

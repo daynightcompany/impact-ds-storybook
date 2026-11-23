@@ -132,3 +132,24 @@ Actions tab → green checkmark, then check the permanent link:
   background/color rule needs to target both (with `!important` on
   `.sbdocs-preview`, since Storybook's own docs stylesheet also sets a
   background there).
+
+## Text labels in the Controls panel
+Every text a component shows can be typed in the Controls, so a story can be
+tested with your own words (button labels, titles, helper text, tab names).
+- `.storybook/preview.tsx` handles the plain cases for every story: a prop
+  typed `ReactNode` (children, titles) or `boolean | ReactNode` (helper text,
+  link, error) gets a **text** field that starts with the component's own
+  default text. Selects, radios, colours and dates keep their controls.
+- A story that passes a string (`helperText: 'Helper text'`) gets the field
+  too. Where a slot is shown, pass its default string rather than `true` (the
+  markup is the same); a story about the on/off switch keeps `true`.
+- A default that lives in the component's code, not as a parameter default,
+  is not seen by Storybook: put it in the story's or meta's `args`.
+- A list of labels (tabs, chips, countries, rows, fields) is one text field
+  with the labels separated by commas: `WithLabels` and `labelList` from
+  `src/components/storyLabels.ts`, `args: { labels: 'One, Two' }`. Take
+  `labels` out of the args in `render`, so it is not spread onto the component.
+- A matrix story (`AllVariants`) takes its texts from the args as well:
+  `render: (args) => …` with `pick(args, ['children', 'subtitle'])`.
+- Check that typing in each field changes the canvas, and that without
+  typing every story still looks the same.

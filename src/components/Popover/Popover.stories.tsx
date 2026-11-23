@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { type ComponentProps, useId, useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent, within } from 'storybook/test';
 import { Popover, type PopoverPlacement } from './Popover';
@@ -51,6 +51,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** The props of the Popover and the texts of the demo around it. */
+type PopoverDemoArgs = ComponentProps<typeof Popover> & { trigger: string; text: string; button: string };
+
 function Card({ children }: { children?: React.ReactNode }) {
   return (
     <div
@@ -75,24 +78,37 @@ function Card({ children }: { children?: React.ReactNode }) {
 // The docs show this story's own source (`docs.source.type: 'code'`): the JSX Storybook would generate
 // drops the hooks, and it reads `element.ref` on the anchor button, which React 19 warns about in dev.
 /** Any content: a button toggles it, Escape, a press outside or tabbing away closes it. */
-export const Default: Story = {
-  args: { placement: 'bottom-start', matchAnchorWidth: false, autoFocus: true, keepMounted: false },
+export const Default: StoryObj<PopoverDemoArgs> = {
+  args: {
+    placement: 'bottom-start',
+    matchAnchorWidth: false,
+    autoFocus: true,
+    keepMounted: false,
+    trigger: 'Details',
+    text: 'Anything can go in here.',
+    button: 'Got it',
+  },
+  argTypes: {
+    trigger: { description: 'The text of the button that opens the popover.' },
+    text: { description: 'The text in the popover.' },
+    button: { description: 'The text of the button in the popover.' },
+  },
   // The snapshot waits for the popover to finish fading in.
   parameters: { layout: 'padded', docs: { source: { type: 'code' } }, chromatic: { delay: 700 } },
-  render: function Render(args) {
+  render: function Render({ trigger, text, button, ...args }) {
     const anchor = useRef<HTMLButtonElement>(null);
     const id = useId();
     const [open, setOpen] = useState(false);
     return (
       <div style={{ minHeight: 220 }}>
         <Button ref={anchor} hierarchy="Secondary" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-          Details
+          {trigger}
         </Button>
-        <Popover {...args} id={id} aria-label="Details" anchorRef={anchor} open={open} onOpenChange={setOpen}>
+        <Popover {...args} id={id} aria-label={trigger} anchorRef={anchor} open={open} onOpenChange={setOpen}>
           <Card>
-            <p style={{ margin: '0 0 12px' }}>Anything can go in here.</p>
+            <p style={{ margin: '0 0 12px' }}>{text}</p>
             <Button size="L" onClick={() => setOpen(false)}>
-              Got it
+              {button}
             </Button>
           </Card>
         </Popover>
