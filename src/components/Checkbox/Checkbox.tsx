@@ -29,7 +29,13 @@ export function Checkbox({ label = true, children = 'Label', className, id, ...r
 
   return (
     <label htmlFor={inputId} className={[styles.root, className].filter(Boolean).join(' ')}>
-      <input id={inputId} type="checkbox" className={styles.input} {...rest} />
+      <input
+        id={inputId}
+        type="checkbox"
+        className={styles.input}
+        aria-label={!label && typeof children === 'string' ? children : undefined}
+        {...rest}
+      />
       <span className={styles.box} aria-hidden="true">
         <span className={styles.fill} />
         <svg viewBox="0 0 16 16" width={16} height={16} fill="none" className={styles.check}>

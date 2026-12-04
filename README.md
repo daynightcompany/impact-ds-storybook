@@ -1,5 +1,7 @@
 # Impact DS Storybook
 
+[![CI](https://github.com/daynightcompany/impact-ds-storybook/actions/workflows/ci.yml/badge.svg)](https://github.com/daynightcompany/impact-ds-storybook/actions/workflows/ci.yml)
+
 React + TypeScript implementation of the **SMAL Impact Design System**, converted directly from Figma to match its variants, states, spacing, and color tokens.
 
 - **Live Storybook:** [main--6aa129bb6842c110d4d7d0d3.chromatic.com](https://main--6aa129bb6842c110d4d7d0d3.chromatic.com) — a permanent link, auto-published by GitHub Actions on every push to `main`
@@ -13,15 +15,22 @@ React + TypeScript implementation of the **SMAL Impact Design System**, converte
 - [Storybook 10](https://storybook.js.org/) (component docs/preview), with [`@storybook/addon-themes`](https://storybook.js.org/addons/@storybook/addon-themes) driving the **Day / Night / SMAL** theme switcher in the toolbar
 - [Chromatic](https://www.chromatic.com/) (hosting + publishing) via GitHub Actions — see [`.github/workflows/chromatic.yml`](.github/workflows/chromatic.yml)
 - Plain CSS Modules — no CSS framework, no Tailwind
+- [Vitest](https://vitest.dev/) + [Playwright](https://playwright.dev/): every story runs as a test (`npm test`)
+- [oxlint](https://oxc.rs/docs/guide/usage/linter) with the React and jsx-a11y rules; TypeScript in strict mode
 
 ## Getting started
 
 ```bash
-npm install
-npm run storybook       # local dev, http://localhost:6006
-npm run build-storybook # static build
-npm run chromatic       # publish to Chromatic manually (CI does this automatically on push to main)
+npm ci                          # install exactly what package-lock.json says
+npm run storybook               # local dev, http://localhost:6006
+npm run build-storybook         # static build
+npm run check                   # typecheck + lint
+npx playwright install chromium # once, the browser the tests use
+npm test                        # every story as a test (render, play functions, a11y report)
+npm run chromatic               # publish to Chromatic manually (CI does this on every push)
 ```
+
+How a change goes in (branch, pull request, CI, design and code review): [CONTRIBUTING.md](CONTRIBUTING.md). The conventions: [CLAUDE.md](CLAUDE.md).
 
 `npm run chromatic` reads the project token from the `CHROMATIC_PROJECT_TOKEN` environment variable (CI uses the repository secret of the same name). Never commit the token to `package.json`.
 
@@ -76,84 +85,30 @@ After replacing `tokens.css`, check for two known plugin defects:
 
 Also known, no action needed: `--theme-opacity-*` is exported in `px` (not usable as a CSS `opacity`, so components keep their literal values), and the `…/10` and `…/50` tints of the supportive colors are not exported.
 
-## Status
+## Components
 
-| Component | Status |
-|---|---|
-| Button | ✅ Implemented — all hierarchies (Primary/Secondary/Tertiary) × sizes (M/L/XL) × icon layouts × states, Desktop and Mobile |
-| Label | ✅ Implemented — sizes (S/L) × icon × tone, Desktop and Mobile |
-| Checkbox | ✅ Implemented — all states |
-| Radiobutton | ✅ Implemented — all states |
-| Switch | ✅ Implemented — sizes (S/M/L) × states |
-| Chip, Chip group | ✅ Implemented — sizes (M/XL) × 7 icon layouts (incl. removable) × unselected/selected/disabled, Desktop and Mobile |
-| Tab, Tab list | ✅ Implemented — Primary/Secondary × sizes (L/XL) × icon layouts × unselected/selected/disabled; the list adds tab semantics and arrow keys, horizontal or vertical |
-| Avatar | ✅ Implemented — Icon/Initials/Image placeholder × selected × pressed; with an `onClick` it is a button that shows Pressed on hover and press, as in the Figma prototype |
-| Profile photo | ✅ Implemented — add/edit badge × pressed (also on hover) |
-| Switch button | ✅ Implemented — Primary/Secondary × off/on, text or icon items |
-| Segment control | ✅ Implemented — sizes (M/L), radio-group semantics |
-| Divider | ✅ Implemented |
-| Cell selector | ✅ Implemented — switch/radio/check × subtitle × selected, show-icon boolean, Desktop and Mobile |
-| Cell list | ✅ Implemented — subtitle × avatar, label/chevron/icon-left booleans; button or link |
-| Cell group | ✅ Implemented — Link/Radio/Switch/Checkbox, dividers added between rows, radio group semantics |
-| Dialog header | ✅ Implemented — Left icons / Title / Right icons / Additional icons booleans and slots |
-| Dialog footer | ✅ Implemented — 3 CTA / 2 CTA × Horizontal / Vertical, Primary / Secondary / Tertiary button booleans |
-| Input field | ✅ Implemented — the Figma "Input field" and its "Base" field: icon, chevron, required, helper text, link booleans × idle/hover/focused/error/disabled × empty/populated; the label glides from the placeholder into the caption when there is a value (also in Input field area and Dropdown) |
-| Input field area | ✅ Implemented — grows with the text (minimum and maximum rows), helper text and link |
-| Text input group | ✅ Implemented — fields in one box with dividers, wrapping into rows when narrow |
-| Dropdown | ✅ Implemented — the dropdown field (button) with the same booleans and states; opens a Popup: the "Open" story is the list view from the Figma demo, "Interactive" opens it from the field as a popover |
-| Search | ✅ Implemented — icon / clear booleans, tags ("Populated multi"), all states |
-| Spinbox | ✅ Implemented — number with increase / decrease buttons, min / max / step, keyboard |
-| Code input | ✅ Implemented — one box per character, auto-advance, paste and one-time-code autofill |
-| Popup | ✅ Implemented — the Figma "Popup/Dropdown" with the Search / Tabs / Footer booleans; opens from an element as a popover |
-| Popover | ✅ Implemented — top-layer shell for popups (no Figma counterpart): placement, flip, height limit, Escape / outside / focus-out, fades and slides in and out |
-| Dialog | ✅ Implemented — Form Default / Select with the Header / Footer / Radio / Checkboxes / Switches / Tabs / Search booleans and slots; optional modal |
-| Everything else | 🚧 Not yet started |
-
-Components are added incrementally, converted node-by-node from the Figma file, then hand-verified against exact Figma dimensions (padding, gap, line-height) rather than assumed.
+Every component has a folder in `src/components/` with its stories. They are converted node by node from the Figma file, then verified against exact Figma dimensions (padding, gap, line-height) rather than assumed. Browse all of them in the [live Storybook](https://main--6aa129bb6842c110d4d7d0d3.chromatic.com).
 
 ## Continuous integration
 
-Every push to `main` runs [`.github/workflows/chromatic.yml`](.github/workflows/chromatic.yml): it builds Storybook and publishes it to Chromatic automatically, so the live Storybook link above always reflects the latest commit — no manual publish step required.
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`: typecheck, lint, app build, Storybook build, and the stories as tests (`npm test`).
+- [`.github/workflows/chromatic.yml`](.github/workflows/chromatic.yml) runs on every push: it builds Storybook and publishes it to Chromatic. The `main` build is the permanent link at the top of this file.
 
 ## Folder structure
 
 ```
 src/
   styles/
-    tokens.css          # full design-token set (plugin output, replace as-is) — see "Design tokens" above
-    tokens.extras.css   # fonts + alpha-color stopgap (hand-maintained, survives a re-export)
+    tokens.css             # full design-token set (plugin output, replace as-is), see "Design tokens" above
+    tokens.extras.css      # fonts + alpha-color stopgap (hand-maintained, survives a re-export)
     tokens.text-modes.css  # Mobile text-style values (stopgap, see "Design tokens")
-    breakpoint.ts       # Desktop/Mobile switch: attribute names + useBreakpointTokens hook
+    breakpoint.ts          # Desktop/Mobile switch: attribute names + useBreakpointTokens hook
   components/
-    Button/
-    Label/
-    Checkbox/
-    Radiobutton/
-    Switch/
-    Chip/
-    ChipGroup/
-    Tab/                 # also holds the context a Tab list shares with its tabs
-    TabList/
-    Avatar/
-    ProfilePhoto/
-    SwitchButton/
-    SegmentControl/      # SegmentControl + SegmentItem
-    Divider/
-    CellSelector/
-    CellList/
-    CellGroup/
-    DialogHeader/
-    DialogFooter/
-    Field/               # the box, stroke and helper-text parts shared by the inputs (no story)
-    InputField/
-    InputFieldArea/
-    TextInputGroup/
-    Dropdown/
-    Search/
-    Spinbox/
-    CodeInput/
-    Popover/             # anchored top-layer shell for popups (no Figma counterpart)
-    Popup/               # Popup/Dropdown panel + PopupParts, which Dialog reuses
-    Dialog/
-    Icon.tsx             # shared icon set: glyph outlines from the Figma icons, picked with the `name` prop
+    <Name>/                # one folder per component: <Name>.tsx, <Name>.module.css, <Name>.stories.tsx
+    Icon.tsx               # shared icon set: glyph outlines from the Figma icons, picked with the `name` prop
+.storybook/                # Storybook config: themes, the Breakpoint toolbar, the Controls enhancers
+.github/workflows/         # ci.yml (checks and story tests), chromatic.yml (publish)
+CLAUDE.md                  # the conventions (owned by the developers); also what Claude reads
+CONTRIBUTING.md            # how a change goes in
+WORKFLOW.md                # the Figma → Storybook process and its gotchas
 ```

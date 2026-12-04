@@ -110,6 +110,7 @@ export function Search({
     >
       <div
         className={cx(field.box, field.noLabel, hasTags && field.filled, hasTags && field.tagged, disabled && field.disabled)}
+        role="presentation"
         onMouseDown={focusControlOnBoxPress(inputRef)}
       >
         <div className={field.flag}>

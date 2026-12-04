@@ -127,7 +127,7 @@ export function TooltipTrigger({
     if (delay > 0) timer.current = window.setTimeout(() => request(next), delay);
     else request(next);
   };
-  useEffect(() => cancel, []);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   if (disabled) return <>{children}</>;
 

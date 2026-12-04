@@ -1,6 +1,8 @@
 # Component workflow: Figma → Storybook
 
 The repeatable process for adding each new Impact DS component.
+The rules the code follows are in [CLAUDE.md](CLAUDE.md); how a change goes in is in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 1. Pick the component + find its node
 Find the component's frame in the Figma metadata (or just ask Claude —
@@ -21,11 +23,9 @@ Three files per component: `Component.tsx`, `Component.module.css`,
 `Component.stories.tsx`. Checked against the mistake list below every
 time.
 
-## 5. You save the files
-Paste the one-shot terminal command Claude provides
-(`mkdir -p ... && cat > ... << 'EOF' ... EOF` for each file) —
-more reliable than dragging into Finder, especially for anything
-inside a hidden dotfolder (`.storybook`, `.github`, `.gitignore`).
+## 5. The files land on a branch
+Work on a branch (`feature/<component>`), never on `main`. Claude writes the
+files straight into the repo when it runs there, or hands over a batch to apply.
 
 ## 6. Rebuild and eyeball it
 ```
@@ -44,17 +44,18 @@ hot-reload live — no restart needed.
 ## 7. Fix-it loop (if needed)
 Screenshot anything wrong → Claude fixes → rebuild → recheck.
 
-## 8. Commit in GitHub Desktop
-Check the Changes tab for `node_modules/...` or `.DS_Store` junk
-before committing (shouldn't reappear now that `.gitignore` is fixed,
-but double check).
+## 8. Check, commit, push
+`npm run check` and `npm test` must pass. Commit on the branch (in GitHub Desktop,
+look at the Changes tab for `node_modules/...` or `.DS_Store` junk first) and push.
 
-## 9. Push
-Triggers the GitHub Action automatically — no manual `npx chromatic`
-needed.
+## 9. Open a pull request
+CI runs the checks and the story tests, and Chromatic publishes the branch's
+Storybook. Designers review there. A developer reviews the code and edits it
+until it satisfies them. A comment that applies to every component goes into
+[CLAUDE.md](CLAUDE.md).
 
-## 10. Verify it's live
-Actions tab → green checkmark, then check the permanent link:
+## 10. Merge
+Merging to `main` publishes the permanent link:
 **https://main--6aa129bb6842c110d4d7d0d3.chromatic.com**
 
 ---

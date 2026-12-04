@@ -1,0 +1,75 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "oxc"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    // The JSX transform is automatic, React does not need to be in scope.
+    "react/react-in-jsx-scope": "off",
+    // Flags passing a ref object to a handler factory (focusControlOnBoxPress(inputRef)).
+    // The ref is read in the event handler, not while rendering.
+    "react/refs": "off",
+    // Roles are used on purpose: groups, SVG images, progress, tables that must stay layout-free.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // Style rule, no bug behind it.
+    "eslint/no-shadow": "off"
+  },
+  "overrides": [
+    {
+      // A scrollable region has to be reachable by keyboard (WCAG 2.1.1), so it takes tabIndex 0.
+      "files": [
+        "src/components/Carousel/Carousel.tsx",
+        "src/components/GallerySlider/GallerySlider.tsx",
+        "src/components/Table/Table.tsx"
+      ],
+      "rules": { "jsx-a11y/no-noninteractive-tabindex": "off" }
+    },
+    {
+      // Dialog: a click on the backdrop closes it (Escape does the same from the keyboard, handled
+      // on the dialog element). Gallery slider and Time picker: the key handler sits on the
+      // container and receives the keys of the focused child.
+      "files": [
+        "src/components/Dialog/Dialog.tsx",
+        "src/components/GallerySlider/GallerySlider.tsx",
+        "src/components/TimePicker/TimePicker.tsx"
+      ],
+      "rules": {
+        "jsx-a11y/click-events-have-key-events": "off",
+        "jsx-a11y/no-noninteractive-element-interactions": "off"
+      }
+    },
+    {
+      // The tablist only forwards arrow keys from the focused tab.
+      "files": ["src/components/TabList/TabList.tsx"],
+      "rules": { "jsx-a11y/interactive-supports-focus": "off" }
+    },
+    {
+      // autoFocus is an opt-in prop that is passed through, used when a popup or code field opens.
+      "files": ["src/components/CodeInput/CodeInput.tsx", "src/components/Popup/Popup.tsx"],
+      "rules": { "jsx-a11y/no-autofocus": "off" }
+    },
+    {
+      // The current page in a breadcrumb is a disabled link: an <a> without href, so role="link"
+      // is not redundant there.
+      "files": ["src/components/Breadcrumb/Breadcrumb.tsx"],
+      "rules": {
+        "jsx-a11y/anchor-is-valid": "off",
+        "jsx-a11y/no-redundant-roles": "off"
+      }
+    },
+    {
+      // A native checkbox with role="switch" exposes its state itself, aria-checked is not needed.
+      "files": ["src/components/Switch/Switch.tsx", "src/components/SwitchButton/SwitchButton.tsx"],
+      "rules": { "jsx-a11y/role-has-required-aria-props": "off" }
+    },
+    {
+      // These effects run again when a value changes that they do not read (the month or the
+      // anchor moved), on purpose.
+      "files": ["src/components/DatePicker/DatePicker.tsx", "src/components/TimePicker/TimePicker.tsx"],
+      "rules": { "react/exhaustive-effect-dependencies": "off" }
+    }
+  ],
+  "ignorePatterns": ["dist", "storybook-static", "node_modules"]
+}

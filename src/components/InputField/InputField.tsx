@@ -106,6 +106,7 @@ export function InputField({
     <div className={cx(styles.field, grouped && styles.grouped, className)} style={style} data-state={dataState}>
       <div
         className={cx(styles.box, hint && styles.hinted, hasError && styles.error, disabled && styles.disabled)}
+        role="presentation"
         onMouseDown={focusControlOnBoxPress(inputRef)}
       >
         <div className={styles.flag}>

@@ -128,7 +128,7 @@ export function Spinbox({
       style={style}
       data-state={dataState}
     >
-      <span className={styles.number} onMouseDown={focusControlOnBoxPress(inputRef)}>
+      <span className={styles.number} role="presentation" onMouseDown={focusControlOnBoxPress(inputRef)}>
         <input
           {...rest}
           ref={inputRef}

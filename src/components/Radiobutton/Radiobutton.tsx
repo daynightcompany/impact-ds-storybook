@@ -24,7 +24,13 @@ export function Radiobutton({ label = true, children = 'Label', className, id, .
 
   return (
     <label htmlFor={inputId} className={[styles.root, className].filter(Boolean).join(' ')}>
-      <input id={inputId} type="radio" className={styles.input} {...rest} />
+      <input
+        id={inputId}
+        type="radio"
+        className={styles.input}
+        aria-label={!label && typeof children === 'string' ? children : undefined}
+        {...rest}
+      />
       <span className={styles.box} aria-hidden="true">
         <span className={styles.fill} />
         <svg

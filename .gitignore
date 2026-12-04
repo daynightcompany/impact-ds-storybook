@@ -4,3 +4,10 @@ storybook-static
 .DS_Store
 **/.DS_Store
 *.log
+
+# secrets and test output
+.env
+.env.*
+!.env.example
+coverage
+**/__screenshots__

@@ -28,6 +28,13 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   ref?: Ref<HTMLButtonElement>;
 }
 
+const ICON_CLASS: Record<ButtonIcon, string | undefined> = {
+  False: undefined,
+  Leading: styles['icon-leading'],
+  Trailing: styles['icon-trailing'],
+  Only: styles['icon-only'],
+};
+
 /**
  * Impact DS Button — converted from the Figma "Base/Button" component
  * (node 9587:3078 in the SMAL Impact Design System (Public) Figma file).
@@ -37,6 +44,10 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
  * Tokens" Figma plugin — the real, full export (not a hand-typed subset).
  * Icon is inline SVG using stroke="currentColor" (see ../Icon) so it always
  * matches the button's text color automatically.
+ *
+ * Renders type="button" unless a type is passed, so a Button inside a form does not
+ * submit it by accident. With icon="Only" the text is not drawn; a string child stays
+ * as the accessible name (an aria-label passed in wins).
  */
 export function Button({
   hierarchy = 'Primary',
@@ -48,20 +59,11 @@ export function Button({
   disabled,
   ...rest
 }: ButtonProps) {
-  const iconPositionClass =
-    iconLayout === 'Only'
-      ? styles['icon-only']
-      : iconLayout === 'Leading'
-        ? styles['icon-leading']
-        : iconLayout === 'Trailing'
-          ? styles['icon-trailing']
-          : '';
-
   const classes = [
     styles.button,
     styles[hierarchy.toLowerCase()],
     styles[`size-${size.toLowerCase()}`],
-    iconPositionClass,
+    ICON_CLASS[iconLayout],
     className,
   ]
     .filter(Boolean)
@@ -72,8 +74,10 @@ export function Button({
   const iconSize = size === 'XL' ? 32 : 24;
   const iconNode = <span className={styles.icon}>{iconElement ?? <Icon size={iconSize} />}</span>;
 
+  const iconOnlyName = iconLayout === 'Only' && typeof children === 'string' ? children : undefined;
+
   return (
-    <button className={classes} disabled={disabled} {...rest}>
+    <button type="button" aria-label={iconOnlyName} className={classes} disabled={disabled} {...rest}>
       {(iconLayout === 'Leading' || iconLayout === 'Only') && iconNode}
       {iconLayout !== 'Only' && <span>{children}</span>}
       {iconLayout === 'Trailing' && iconNode}
